@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Backs up "nothing leaves your browser": the page itself is not allowed to contact anything. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'" />
   <title>Ethical Work Order</title>
   <style>
     :root {
@@ -205,6 +207,8 @@
       font-weight: 600;
     }
 
+    label.section-label { display: block; }
+
     .field-input {
       width: 100%;
       border: 1px solid transparent;
@@ -270,6 +274,7 @@
       cursor: pointer;
     }
 
+    .btn-add { flex-shrink: 0; white-space: nowrap; }
     .btn-add:hover { background: var(--primary-dark); }
     .btn-add:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -682,6 +687,55 @@
       border-color: var(--primary);
     }
 
+    /* Phones: stack each line item instead of squeezing five columns */
+    .app-container > * { min-width: 0; }
+
+    @media (max-width: 600px) {
+      .app-header { padding: 10px 14px; }
+      .app-container { padding: 12px; gap: 16px; }
+      .wo-card { padding: 16px; }
+      .wo-header { flex-direction: column; gap: 14px; }
+      .meta-fields { min-width: 0; }
+      .meta-row input, .meta-row select { min-width: 0; }
+
+      .items-table, .items-table tbody { display: block; }
+      .items-table thead { display: none; }
+      .items-table tbody tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 36px;
+        gap: 8px;
+        align-items: end;
+        padding: 12px;
+        margin-bottom: 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+      .items-table tbody td { display: block; padding: 0; border: 0; min-width: 0; }
+      .items-table tbody td:first-child { grid-column: 1 / -1; }
+      .items-table tbody td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 2px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        text-align: left;
+      }
+      .items-table input, .items-table select { border-color: var(--border); background: white; }
+      .items-table tbody td[data-label="Type"] { grid-column: 1 / 3; grid-row: 3; }
+      .items-table tbody td:last-child { grid-column: 4; grid-row: 3; }
+      .address-item { grid-template-columns: 1fr auto; }
+      .address-item textarea { grid-column: 1 / -1; grid-row: 2; }
+
+      .totals-box { width: 100%; }
+      .signature-block { grid-template-columns: 1fr; gap: 30px; }
+
+      /* iPhones zoom the page when a focused field is under 16px */
+      .app-container input, .app-container select, .app-container textarea { font-size: 16px; }
+    }
+
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
     #printContainer { display: none; }
 
     @page { margin: 0.5in; size: letter; }
@@ -848,6 +902,21 @@
         line-height: 1;
       }
 
+      /* Keep one line, the totals and the signature from being cut across two sheets */
+      .print-table tbody tr,
+      .print-totals,
+      .print-check-item,
+      .print-sig-section { page-break-inside: avoid; break-inside: avoid; }
+
+      .print-table tbody td:first-child,
+      .print-value,
+      .print-notes,
+      .print-check-item { overflow-wrap: anywhere; }
+
+      .print-table .print-qty,
+      .print-table .print-rate,
+      .print-table .print-amount { white-space: nowrap; }
+
       .print-cert {
         font-size: 11.5px;
         color: #475569;
@@ -867,7 +936,7 @@
       <span>Ethical Work Order</span>
     </div>
     <div class="header-actions">
-      <button class="btn btn-ghost" onclick="resetWO()" style="width:auto;padding:8px 12px;">Reset</button>
+      <button type="button" class="btn btn-ghost" onclick="resetWO()" style="width:auto;padding:8px 12px;">Reset</button>
     </div>
   </header>
 
@@ -875,11 +944,11 @@
     <div class="wo-card" id="workOrder">
       <!-- Logo -->
       <div class="logo-section">
-        <div class="logo-upload" id="logoUpload" onclick="document.getElementById('logoInput').click()">
+        <div class="logo-upload" id="logoUpload" role="button" tabindex="0" aria-label="Choose a logo" onclick="document.getElementById('logoInput').click()" onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); this.click(); }">
           <span id="logoPlaceholder">+ Add Your Logo</span>
           <img id="logoImg" class="hidden" alt="Logo" />
-          <button class="logo-remove" onclick="event.stopPropagation(); removeLogo()">×</button>
-          <input type="file" id="logoInput" accept="image/*" onchange="handleLogo(event)" />
+          <button type="button" class="logo-remove" aria-label="Remove logo" onclick="event.stopPropagation(); removeLogo()">×</button>
+          <input type="file" id="logoInput" accept="image/*" onclick="event.stopPropagation()" onchange="handleLogo(event)" />
         </div>
       </div>
 
@@ -887,23 +956,23 @@
       <div class="wo-header">
         <div>
           <div class="wo-title">WORK ORDER</div>
-          <input type="text" id="companyName" placeholder="Your Company Name" />
+          <input type="text" id="companyName" aria-label="Your company name" placeholder="Your Company Name" />
         </div>
         <div class="meta-fields">
           <div class="meta-row">
-            <label>WO #</label>
+            <label for="woNumber">WO #</label>
             <input type="text" id="woNumber" value="" />
           </div>
           <div class="meta-row">
-            <label>Date</label>
+            <label for="woDate">Date</label>
             <input type="date" id="woDate" />
           </div>
           <div class="meta-row">
-            <label>Scheduled</label>
+            <label for="scheduledDate">Scheduled</label>
             <input type="date" id="scheduledDate" />
           </div>
           <div class="meta-row">
-            <label>Priority</label>
+            <label for="priority">Priority</label>
             <select id="priority">
               <option value="Normal">Normal</option>
               <option value="Low">Low</option>
@@ -912,7 +981,7 @@
             </select>
           </div>
           <div class="meta-row">
-            <label>Status</label>
+            <label for="status">Status</label>
             <select id="status">
               <option value="Open">Open</option>
               <option value="In Progress">In Progress</option>
@@ -926,25 +995,25 @@
 
       <!-- Client -->
       <div class="parties">
-        <div class="section-label">Client / Company Name</div>
+        <label class="section-label" for="clientName">Client / Company Name</label>
         <input type="text" id="clientName" class="field-input" placeholder="Enter client or company name" oninput="syncClientName(this)" />
       </div>
 
       <!-- Requested by / Assigned to -->
       <div class="two-col">
         <div>
-          <div class="section-label">Requested By</div>
+          <label class="section-label" for="requestedBy">Requested By</label>
           <input type="text" id="requestedBy" class="field-input" placeholder="Who requested this work?" oninput="syncRequestedBy()" />
         </div>
         <div>
-          <div class="section-label">Assigned To</div>
+          <label class="section-label" for="assignedTo">Assigned To</label>
           <input type="text" id="assignedTo" class="field-input" placeholder="Tech / crew name" />
         </div>
       </div>
 
       <!-- Job type -->
       <div style="margin-bottom:24px;">
-        <div class="section-label">Job Type</div>
+        <label class="section-label" for="jobType">Job Type</label>
         <select id="jobType" class="field-input" style="max-width:280px;">
           <option value="">Select type...</option>
           <option value="Install">Install</option>
@@ -998,13 +1067,13 @@
 
       <!-- Notes -->
       <div class="notes-section">
-        <div class="section-label">Notes / Special Instructions</div>
+        <label class="section-label" for="notes">Notes / Special Instructions</label>
         <textarea id="notes" placeholder="Access codes, parking, safety notes, etc."></textarea>
       </div>
 
       <!-- Work performed -->
       <div class="notes-section">
-        <div class="section-label">Work Performed</div>
+        <label class="section-label" for="workPerformed">Work Performed</label>
         <textarea id="workPerformed" placeholder="Describe work completed (fill when closing the WO)..."></textarea>
       </div>
 
@@ -1014,15 +1083,15 @@
 
         <div class="sig-fields">
           <div class="sig-field">
-            <label>POC Name</label>
+            <label for="pocName">POC Name</label>
             <input type="text" id="pocName" placeholder="Point of Contact full name" oninput="updateSignaturePreview()" />
           </div>
           <div class="sig-field">
-            <label>Title</label>
+            <label for="pocTitle">Title</label>
             <input type="text" id="pocTitle" placeholder="e.g. Facilities Manager" />
           </div>
           <div class="sig-field" style="grid-column: 1 / -1;">
-            <label>Client Name</label>
+            <label for="authClientName">Client Name</label>
             <input type="text" id="authClientName" placeholder="Company or individual accepting the work" oninput="syncClientName(this)" />
           </div>
         </div>
@@ -1032,7 +1101,7 @@
             <div class="sig-name" id="sigPreview"></div>
           </div>
           <div class="sig-date">
-            <input type="date" id="sigDate" />
+            <input type="date" id="sigDate" aria-label="Signature date" />
           </div>
         </div>
 
@@ -1045,17 +1114,17 @@
     <!-- Sidebar -->
     <aside class="sidebar">
       <div class="sidebar-card">
-        <button class="btn btn-primary" onclick="downloadPDF()">↓ Print / Save as PDF</button>
+        <button type="button" class="btn btn-primary" onclick="downloadPDF()">↓ Print / Save as PDF</button>
         <p style="font-size:11px;color:var(--muted);margin:6px 0 0 0;line-height:1.35;text-align:center;">
           1 page per address only (max 10)
         </p>
-        <button class="btn btn-secondary" onclick="saveDraft()">💾 Save Draft</button>
-        <button class="btn btn-ghost" onclick="loadDraft()">Load Last Draft</button>
+        <button type="button" class="btn btn-secondary" onclick="saveDraft()">💾 Save Draft</button>
+        <button type="button" class="btn btn-ghost" onclick="loadDraft()">Load Last Draft</button>
 
         <div class="sidebar-divider"></div>
 
         <div class="settings-group">
-          <label>Currency</label>
+          <label for="currency">Currency</label>
           <select id="currency">
             <option value="USD">USD ($)</option>
             <option value="EUR">EUR (€)</option>
@@ -1072,7 +1141,7 @@
         </div>
 
         <div class="settings-group">
-          <label>Signature Font</label>
+          <label for="sigFont">Signature Font</label>
           <select id="sigFont" onchange="applySignatureStyle()">
             <option value='"Segoe Script", "Brush Script MT", "Apple Chancery", "Snell Roundhand", cursive'>Segoe Script</option>
             <option value='"Brush Script MT", "Segoe Script", cursive'>Brush Script</option>
@@ -1084,7 +1153,7 @@
         </div>
 
         <div class="settings-group">
-          <label>Signature Size <span id="sigSizeLabel">36px</span></label>
+          <label for="sigSize">Signature Size <span id="sigSizeLabel">36px</span></label>
           <input type="range" id="sigSize" min="22" max="52" value="36" step="1" oninput="applySignatureStyle()" style="width:100%;" />
         </div>
 
@@ -1117,10 +1186,12 @@
       return y + '-' + m + '-' + day;
     }
 
+    // Round half a cent up. Multiplying by 100 in binary can land just under the half
+    // (910.985 becomes 91098.49999999999), so drop that noise before rounding.
     function roundMoney(n) {
-      var x = Number(n);
+      const x = Number(n);
       if (!isFinite(x)) return 0;
-      return Math.round((x + Number.EPSILON) * 100) / 100;
+      return Math.round(Number((x * 100).toPrecision(15))) / 100;
     }
 
     function clampNonNegative(value) {
@@ -1137,8 +1208,21 @@
       return roundMoney(qty * (Number(item.rate) || 0));
     }
 
+    // Keep a fraction-of-a-cent rate the user typed (0.125), but show a rate worked out
+    // from a typed amount (100 / 3) in cents.
     function formatRateForInput(rate) {
-      return roundMoney(rate).toFixed(2);
+      const x = Number(rate) || 0;
+      const four = Math.round(x * 10000) / 10000;
+      if (four !== roundMoney(x) && Math.abs(x - four) < 1e-9) return String(four);
+      return roundMoney(x).toFixed(2);
+    }
+
+    // 55552.5 → 55,552.50. Up to four decimals for rates.
+    function groupDigits(num, currency, maxDecimals) {
+      return Number(num).toLocaleString(currency === 'INR' ? 'en-IN' : 'en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: maxDecimals || 2
+      });
     }
 
     function formatDocumentNumber(raw, index, pageCount) {
@@ -1149,7 +1233,7 @@
       if (match) {
         var prefix = match[1];
         var digits = match[2];
-        var next = String(parseInt(digits, 10) + index);
+        var next = String(BigInt(digits) + BigInt(index));
         if (next.length < digits.length) next = next.padStart(digits.length, '0');
         return prefix + next;
       }
@@ -1201,12 +1285,10 @@
           resolve('');
           return;
         }
-        if (dataUrl.length <= MAX_LOGO_CHARS) {
-          resolve(dataUrl);
-          return;
-        }
         var img = new Image();
         img.onload = function() {
+          // Small enough already. Decoding it first is what catches files that are not pictures.
+          if (dataUrl.length <= MAX_LOGO_CHARS) { resolve(dataUrl); return; }
           try {
             var w = img.naturalWidth || img.width;
             var h = img.naturalHeight || img.height;
@@ -1385,6 +1467,7 @@
       updateAddressCount();
       updateSignaturePreview();
       applySignatureStyle();
+      markClean();
     });
 
     function handleLogo(e) {
@@ -1400,11 +1483,13 @@
         prepareLogoDataUrl(ev.target.result).then(function(dataUrl) {
           applyLogoSrc(dataUrl);
         }).catch(function() {
-          alert('Could not read that image. Please try a different file.');
+          e.target.value = '';
+          alert('This browser could not open that image. Please use a PNG or JPG file.');
         });
       };
       reader.onerror = function() {
-        alert('Could not read that image. Please try a different file.');
+        e.target.value = '';
+        alert('This browser could not open that image. Please use a PNG or JPG file.');
       };
       reader.readAsDataURL(file);
     }
@@ -1449,9 +1534,9 @@
       for (var i = 0; i < addresses.length; i++) {
         var addr = addresses[i];
         html += '<div class="address-item">' +
-          '<input type="text" value="' + escapeHtml(addr.label) + '" placeholder="Label (e.g. DC, HQ)" oninput="updateAddress(' + addr.id + ', \'label\', this.value)" />' +
-          '<textarea placeholder="Street, City, State ZIP" oninput="updateAddress(' + addr.id + ', \'address\', this.value)">' + escapeHtml(addr.address) + '</textarea>' +
-          '<button class="remove-btn" title="Remove" onclick="removeAddress(' + addr.id + ')">×</button>' +
+          '<input type="text" value="' + escapeHtml(addr.label) + '" aria-label="Address label" placeholder="Label (e.g. DC, HQ)" oninput="updateAddress(' + addr.id + ', \'label\', this.value)" />' +
+          '<textarea aria-label="Address" placeholder="Street, City, State ZIP" oninput="updateAddress(' + addr.id + ', \'address\', this.value)">' + escapeHtml(addr.address) + '</textarea>' +
+          '<button type="button" class="remove-btn" title="Remove" aria-label="Remove" onclick="removeAddress(' + addr.id + ')">×</button>' +
           '</div>';
       }
       list.innerHTML = html;
@@ -1522,16 +1607,16 @@
         var tr = document.createElement('tr');
         tr.setAttribute('data-item-id', item.id);
         tr.innerHTML =
-          '<td><input type="text" value="' + escapeHtml(item.description) + '" placeholder="Description..." oninput="updateItem(' + item.id + ', \'description\', this.value)" /></td>' +
-          '<td><input class="qty-input" type="number" min="0" step="0.01" value="' + item.qty + '" oninput="updateItem(' + item.id + ', \'qty\', this.value)" /></td>' +
-          '<td><input class="rate-input" type="number" min="0" step="0.01" value="' + formatRateForInput(item.rate) + '" oninput="updateItem(' + item.id + ', \'rate\', this.value)" /></td>' +
-          '<td><input class="amount-input" type="number" min="0" step="0.01" value="' + amount + '" oninput="updateItem(' + item.id + ', \'amount\', this.value)" style="text-align:right;width:100%;" /></td>' +
-          '<td><select onchange="updateItem(' + item.id + ', \'type\', this.value)">' +
+          '<td><input type="text" aria-label="Description" value="' + escapeHtml(item.description) + '" placeholder="Description..." oninput="updateItem(' + item.id + ', \'description\', this.value)" /></td>' +
+          '<td data-label="Qty"><input aria-label="Quantity" class="qty-input" type="number" min="0" step="0.01" value="' + item.qty + '" oninput="updateItem(' + item.id + ', \'qty\', this.value)" /></td>' +
+          '<td data-label="Rate"><input aria-label="Rate" class="rate-input" type="number" min="0" step="0.01" value="' + formatRateForInput(item.rate) + '" oninput="updateItem(' + item.id + ', \'rate\', this.value)" /></td>' +
+          '<td data-label="Amount"><input aria-label="Amount" class="amount-input" type="number" min="0" step="0.01" value="' + amount + '" oninput="updateItem(' + item.id + ', \'amount\', this.value)" style="text-align:right;width:100%;" /></td>' +
+          '<td data-label="Type"><select aria-label="Type" onchange="updateItem(' + item.id + ', \'type\', this.value)">' +
             '<option value="Labor"' + (item.type === 'Labor' ? ' selected' : '') + '>Labor</option>' +
             '<option value="Material"' + (item.type === 'Material' ? ' selected' : '') + '>Material</option>' +
             '<option value="Other"' + (item.type === 'Other' ? ' selected' : '') + '>Other</option>' +
           '</select></td>' +
-          '<td><button class="remove-btn" onclick="removeItem(' + item.id + ')" title="Remove">×</button></td>';
+          '<td><button type="button" class="remove-btn" onclick="removeItem(' + item.id + ')" title="Remove" aria-label="Remove">×</button></td>';
         tbody.appendChild(tr);
       });
     }
@@ -1569,9 +1654,9 @@
       for (var i = 0; i < checklist.length; i++) {
         var c = checklist[i];
         html += '<div class="check-item' + (c.done ? ' done' : '') + '">' +
-          '<input type="checkbox" ' + (c.done ? 'checked' : '') + ' onchange="updateCheck(' + c.id + ', \'done\', this.checked)" />' +
-          '<input type="text" value="' + escapeHtml(c.text) + '" placeholder="Task description..." oninput="updateCheck(' + c.id + ', \'text\', this.value)" />' +
-          '<button class="remove-btn" onclick="removeCheckItem(' + c.id + ')">×</button>' +
+          '<input type="checkbox" aria-label="Task done" ' + (c.done ? 'checked' : '') + ' onchange="updateCheck(' + c.id + ', \'done\', this.checked)" />' +
+          '<input type="text" aria-label="Task" value="' + escapeHtml(c.text) + '" placeholder="Task description..." oninput="updateCheck(' + c.id + ', \'text\', this.value)" />' +
+          '<button type="button" class="remove-btn" onclick="removeCheckItem(' + c.id + ')" title="Remove" aria-label="Remove">×</button>' +
           '</div>';
       }
       list.innerHTML = html;
@@ -1609,7 +1694,7 @@
         currency: document.getElementById('currency').value || 'USD',
         logo: currentLogoForSave(),
         items: items.map(normalizeItem),
-        checklist: checklist.slice(),
+        checklist: checklist.filter(function(c) { return text(c.text).trim(); }),
         addresses: addresses.slice()
       };
       var sym = currencySymbols[data.currency] || '$';
@@ -1624,12 +1709,12 @@
         var page = document.createElement('div');
         page.className = 'wo-page';
 
-        var logoHtml = data.logo ? '<img class="print-logo" src="' + data.logo + '" alt="Logo" />' : '';
+        var logoHtml = data.logo ? '<img class="print-logo" src="' + escapeHtml(data.logo) + '" alt="Logo" />' : '';
 
         var rowsHtml = '';
         data.items.forEach(function(item) {
-          var amount = lineAmount(item).toFixed(2);
-          var rateText = roundMoney(item.rate).toFixed(2);
+          var amount = groupDigits(lineAmount(item), data.currency);
+          var rateText = groupDigits(formatRateForInput(item.rate), data.currency, 4);
           rowsHtml += '<tr><td>' + escapeHtml(item.description) + (item.type ? ' <span style="color:#64748b;font-size:11px;">(' + escapeHtml(item.type) + ')</span>' : '') +
             '</td><td class="print-qty">' + item.qty + '</td><td class="print-rate">' + sym + rateText + '</td><td class="print-amount">' + sym + amount + '</td></tr>';
         });
@@ -1702,8 +1787,10 @@
       printHtmlDocument(container.innerHTML);
     }
 
-    function saveDraft() {
-      var data = {
+    var DRAFT_KEY = 'ethicalWorkOrderDraft';
+
+    function collectDraft() {
+      return {
         woNumber: document.getElementById('woNumber').value,
         woDate: document.getElementById('woDate').value,
         scheduledDate: document.getElementById('scheduledDate').value,
@@ -1728,78 +1815,133 @@
         checklist: checklist,
         logo: currentLogoForSave()
       };
-      var write = function(payload) {
+    }
+
+    // One saved draft per tool. Browsers can block storage altogether, so reading can throw too.
+    // Returns the draft object, null when there is none, or undefined after telling the user why not.
+    function readDraft() {
+      let raw;
+      try {
+        raw = localStorage.getItem(DRAFT_KEY);
+      } catch (err) {
+        alert('This browser is blocking storage for this page, so drafts cannot be saved or loaded here.');
+        return undefined;
+      }
+      if (!raw) return null;
+      try {
+        const data = JSON.parse(raw);
+        if (data && typeof data === 'object' && !Array.isArray(data)) return data;
+      } catch (err) { /* reported below */ }
+      alert('Could not load draft. The saved copy is damaged. Nothing on this page was changed.');
+      return undefined;
+    }
+
+    // Rows from a saved draft, with fresh ids so two rows can never share one.
+    function draftRows(list, make) {
+      return (Array.isArray(list) ? list : [])
+        .filter(function(row) { return row && typeof row === 'object'; })
+        .map(function(row, i) {
+          const out = make(row);
+          out.id = i + 1;
+          return out;
+        });
+    }
+
+    function text(value) {
+      return value == null ? '' : String(value);
+    }
+
+    // What the form looked like when it was last opened, saved, loaded or reset.
+    let cleanState = '';
+    function markClean() { cleanState = JSON.stringify(collectDraft()); }
+    function hasUnsavedWork() { return JSON.stringify(collectDraft()) !== cleanState; }
+
+    function saveDraft() {
+      const data = collectDraft();
+      let previous = null;
+      try { previous = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (err) { /* nothing usable to protect */ }
+      if (previous && previous.woNumber && String(previous.woNumber) !== data.woNumber &&
+          !confirm('The saved draft is work order ' + previous.woNumber + '. Only one draft is kept. Replace it with ' + (data.woNumber || 'this one') + '?')) return;
+
+      const write = function() {
+        const payload = JSON.stringify(data);
         try {
-          localStorage.setItem('ethicalWorkOrderDraft', JSON.stringify(payload));
+          localStorage.setItem(DRAFT_KEY, payload);
         } catch (err) {
-          alert('Could not save this draft. Browser storage is full, usually because the logo is too large. Remove the logo or choose a smaller image, then try again.');
+          if (err && err.name === 'SecurityError') {
+            alert('This browser is blocking storage for this page, so drafts cannot be saved or loaded here.');
+          } else {
+            alert('Could not save this draft. Browser storage is full, usually because the logo is too large. Remove the logo or choose a smaller image, then try again.');
+          }
           return;
         }
+        cleanState = payload;
         alert('Draft saved locally in your browser.');
       };
       if (data.logo && data.logo.length > MAX_LOGO_CHARS) {
         prepareLogoDataUrl(data.logo).then(function(smaller) {
           applyLogoSrc(smaller);
           data.logo = currentLogoForSave();
-          write(data);
-        }).catch(function() { write(data); });
+          write();
+        }).catch(write);
         return;
       }
-      write(data);
+      write();
     }
 
     function loadDraft() {
-      var raw = localStorage.getItem('ethicalWorkOrderDraft');
-      if (!raw) { alert('No saved draft found.'); return; }
-      try {
-        var data = JSON.parse(raw);
-        document.getElementById('woNumber').value = data.woNumber || randomWONumber();
-        document.getElementById('woDate').value = data.woDate || '';
-        document.getElementById('scheduledDate').value = data.scheduledDate || '';
-        document.getElementById('priority').value = data.priority || 'Normal';
-        document.getElementById('status').value = data.status || 'Open';
-        document.getElementById('companyName').value = data.companyName || '';
-        document.getElementById('clientName').value = data.clientName || '';
-        document.getElementById('requestedBy').value = data.requestedBy || '';
-        document.getElementById('assignedTo').value = data.assignedTo || '';
-        document.getElementById('jobType').value = data.jobType || '';
-        document.getElementById('notes').value = data.notes != null ? data.notes : '';
-        document.getElementById('workPerformed').value = data.workPerformed != null ? data.workPerformed : '';
-        document.getElementById('currency').value = data.currency || 'USD';
-        document.getElementById('pocName').value = data.pocName || '';
-        document.getElementById('pocTitle').value = data.pocTitle || '';
-        document.getElementById('authClientName').value = data.authClientName || '';
-        document.getElementById('sigDate').value = data.sigDate || '';
-        if (data.sigFont) document.getElementById('sigFont').value = data.sigFont;
-        if (data.sigSize) document.getElementById('sigSize').value = data.sigSize;
-        updateSignaturePreview();
-
-        addresses = data.addresses || [];
-        var maxA = 0;
-        addresses.forEach(function(a) { if (typeof a.id === 'number') maxA = Math.max(maxA, a.id); });
-        nextAddressId = maxA + 1;
-
-        items = data.items && data.items.length ? data.items.map(normalizeItem) : [{ id: 1, description: '', qty: 1, rate: 0, amount: 0, type: 'Labor' }];
-        var maxI = 0;
-        items.forEach(function(it) { if (typeof it.id === 'number') maxI = Math.max(maxI, it.id); });
-        nextItemId = maxI + 1;
-
-        checklist = data.checklist || [];
-        var maxC = 0;
-        checklist.forEach(function(c) { if (typeof c.id === 'number') maxC = Math.max(maxC, c.id); });
-        nextCheckId = maxC + 1;
-
-        if (data.logo && String(data.logo).indexOf('data:image/') === 0) applyLogoSrc(data.logo);
-        else removeLogo();
-
-        renderAddresses();
-        renderItems();
-        renderChecklist();
-        updateAddressCount();
-        alert('Draft loaded.');
-      } catch (e) {
-        alert('Could not load draft.');
+      const data = readDraft();
+      if (data === undefined) return;
+      if (data === null) {
+        alert('No saved draft found.');
+        return;
       }
+      if (hasUnsavedWork() && !confirm('Load the saved draft? What is on the page now has not been saved and will be replaced.')) return;
+
+      document.getElementById('woNumber').value = data.woNumber || randomWONumber();
+      document.getElementById('woDate').value = data.woDate || '';
+      document.getElementById('scheduledDate').value = data.scheduledDate || '';
+      document.getElementById('priority').value = data.priority || 'Normal';
+      document.getElementById('status').value = data.status || 'Open';
+      document.getElementById('companyName').value = data.companyName || '';
+      document.getElementById('clientName').value = data.clientName || '';
+      document.getElementById('requestedBy').value = data.requestedBy || '';
+      document.getElementById('assignedTo').value = data.assignedTo || '';
+      document.getElementById('jobType').value = data.jobType || '';
+      document.getElementById('notes').value = data.notes != null ? data.notes : '';
+      document.getElementById('workPerformed').value = data.workPerformed != null ? data.workPerformed : '';
+      document.getElementById('currency').value = currencySymbols[data.currency] ? data.currency : 'USD';
+      document.getElementById('pocName').value = data.pocName || '';
+      document.getElementById('pocTitle').value = data.pocTitle || '';
+      document.getElementById('authClientName').value = data.authClientName || '';
+      document.getElementById('sigDate').value = data.sigDate || '';
+      if (data.sigFont) document.getElementById('sigFont').value = data.sigFont;
+      if (data.sigSize) document.getElementById('sigSize').value = data.sigSize;
+      updateSignaturePreview();
+
+      addresses = draftRows(data.addresses, function(a) {
+        return { label: text(a.label), address: text(a.address) };
+      }).slice(0, MAX_ADDRESSES);
+      nextAddressId = addresses.length + 1;
+
+      items = draftRows(data.items, normalizeItem);
+      if (!items.length) items = [normalizeItem({ id: 1 })];
+      nextItemId = items.length + 1;
+
+      checklist = draftRows(data.checklist, function(c) {
+        return { text: text(c.text), done: !!c.done };
+      });
+      nextCheckId = checklist.length + 1;
+
+      if (text(data.logo).indexOf('data:image/') === 0) applyLogoSrc(data.logo);
+      else removeLogo();
+
+      renderAddresses();
+      renderItems();
+      renderChecklist();
+      updateAddressCount();
+      markClean();
+      alert('Draft loaded.');
     }
 
     function resetWO() {
@@ -1836,6 +1978,7 @@
       renderAddresses();
       renderChecklist();
       updateAddressCount();
+      markClean();
     }
   </script>
 </body>

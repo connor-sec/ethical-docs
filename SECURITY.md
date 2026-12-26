@@ -2,14 +2,7 @@
 
 ## Supported versions
 
-Security fixes are provided for the current release.
-
-| Version | Supported |
-| --- | --- |
-| 1.0 | Yes |
-| Older releases | No |
-
-1.0 is the supported release. Reports against older copies will not be addressed unless they also affect 1.0.
+Security fixes are provided for the [latest release](https://github.com/connor-sec/ethical-docs/releases/latest) only. Please check that a problem still happens there before reporting it.
 
 ## Reporting a vulnerability
 

@@ -46,13 +46,15 @@ Shared by both tools:
 - **Logo upload** — Add a company logo that appears on the printed pages. Very large images are scaled down so a draft still fits in browser storage.
 - **Signature block** — Point-of-contact name, title, authorizing party, date, and a customizable cursive-style signature (font + size).
 - **Notes** — Free-text area for terms, access codes, parking instructions, safety notes, or other context.
-- **Local drafts** — Save and reload drafts using browser `localStorage`.
+- **Local drafts** — Save and reload a draft using browser `localStorage`. Each tool keeps one draft, and asks before replacing a different one or loading over unsaved work.
+- **Works on phones** — Line items stack on narrow screens.
 - **Print to PDF** — Native browser print dialog produces a multi-page PDF.
 
 **Ethical Invoice** adds:
 
 - **Flexible line items** — Quantity, rate, and amount fields (editing the amount automatically adjusts the rate).
-- **Tax & discount** — Percentage tax rate plus flat discount support.
+- **Tax & discount** — Percentage tax rate plus flat discount. Tax is worked out on the subtotal, before the discount.
+- **Due date** — Follows the invoice date and `Net N` terms (30 days when blank) until you pick a date yourself.
 - **Multi-currency** — Select from common currencies.
 
 **Ethical Work Order** adds:
@@ -65,20 +67,20 @@ Shared by both tools:
 ## How to Print / Generate PDF
 
 1. Fill out the document (company details, line items or job info, service addresses, signature, etc.).
-2. Click the **Print / Download PDF** button.
+2. Click the **Print / Save as PDF** button.
 3. In the browser print dialog:
    - Destination → **Save as PDF** (or "Microsoft Print to PDF")
    - Layout → **Portrait**
-   - Margins → **None** or **Minimum**
+   - Margins → **Default** (the pages set their own half-inch margin)
    - Background graphics → **Enabled** (so colors and the logo appear correctly)
 4. Save the file.
 
-**Tip:** When multiple service addresses are added, each address becomes its own page with a sequential document number.
+**Tip:** When multiple service addresses are added, each address starts on its own page with a sequential document number. A long item list runs on to further sheets.
 
 ## Multi-Address Behavior
 
 - **0 addresses** → one page is generated.
-- **1–10 addresses** → one page is generated **per address**.
+- **1–10 addresses** → one document is generated **per address**, each starting on a new page.
 - Document numbers can auto-increment across pages when multiple addresses are present. A prefix and leading zeros are kept (`INV-1042` then `INV-1043`, `001042` then `001043`). A number with no trailing digits gets a `-1`, `-2` suffix.
 - Each page clearly shows the corresponding **Service Address / Location**.
 
@@ -89,7 +91,7 @@ This is especially useful for multi-site or multi-campus engagements.
 | Aspect                  | Detail                                      |
 |-------------------------|---------------------------------------------|
 | Stack                   | Single HTML file each (HTML + CSS + Vanilla JS) |
-| Network                 | None — works fully offline                  |
+| Network                 | None — works fully offline, and a content security policy in each page blocks outside connections |
 | Dependencies            | Zero                                        |
 | Storage                 | Optional browser `localStorage` only        |
 | Max service addresses   | 10                                          |
