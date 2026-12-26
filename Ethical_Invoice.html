@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Backs up "nothing leaves your browser": the page itself is not allowed to contact anything. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'" />
   <title>Ethical Invoice</title>
   <style>
     :root {
@@ -278,6 +280,7 @@
       gap: 4px;
     }
 
+    .btn-add-address { flex-shrink: 0; white-space: nowrap; }
     .btn-add-address:hover { background: var(--primary-dark); }
     .btn-add-address:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -712,6 +715,53 @@
     }
 
     /* Multi-page print container (hidden on screen) */
+    /* Phones: stack each line item instead of squeezing five columns */
+    .app-container > * { min-width: 0; }
+
+    @media (max-width: 600px) {
+      .app-header { padding: 10px 14px; }
+      .app-container { padding: 12px; gap: 16px; }
+      .invoice-card { padding: 16px; }
+      .invoice-header { flex-direction: column; gap: 14px; }
+      .meta-fields { min-width: 0; }
+      .meta-row input, .meta-row select { min-width: 0; }
+
+      .items-table, .items-table tbody { display: block; }
+      .items-table thead { display: none; }
+      .items-table tbody tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 36px;
+        gap: 8px;
+        align-items: end;
+        padding: 12px;
+        margin-bottom: 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+      .items-table tbody td { display: block; padding: 0; border: 0; min-width: 0; }
+      .items-table tbody td:first-child { grid-column: 1 / -1; }
+      .items-table tbody td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 2px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        text-align: left;
+      }
+      .items-table input, .items-table select { border-color: var(--border); background: white; }
+      .address-item { grid-template-columns: 1fr auto; }
+      .address-item textarea { grid-column: 1 / -1; grid-row: 2; }
+
+      .totals-box { width: 100%; }
+      .signature-block { grid-template-columns: 1fr; gap: 30px; }
+
+      /* iPhones zoom the page when a focused field is under 16px */
+      .app-container input, .app-container select, .app-container textarea { font-size: 16px; }
+    }
+
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
     #printContainer { display: none; }
 
     @page {
@@ -930,6 +980,21 @@
         padding-left: 2px;
       }
 
+      /* Keep one line, the totals and the signature from being cut across two sheets */
+      .print-table tbody tr,
+      .print-totals,
+      .print-check-item,
+      .print-sig-section { page-break-inside: avoid; break-inside: avoid; }
+
+      .print-table tbody td:first-child,
+      .print-value,
+      .print-notes,
+      .print-check-item { overflow-wrap: anywhere; }
+
+      .print-table .print-qty,
+      .print-table .print-rate,
+      .print-table .print-amount { white-space: nowrap; }
+
       .print-cert {
         font-size: 11.5px;
         color: #475569;
@@ -949,7 +1014,7 @@
       <span>Ethical Invoice</span>
     </div>
     <div class="header-actions">
-      <button class="btn btn-ghost" onclick="resetInvoice()" style="width:auto;padding:8px 12px;">Reset</button>
+      <button type="button" class="btn btn-ghost" onclick="resetInvoice()" style="width:auto;padding:8px 12px;">Reset</button>
     </div>
   </header>
 
@@ -958,11 +1023,11 @@
     <div class="invoice-card" id="invoice">
       <!-- Logo -->
       <div class="logo-section">
-        <div class="logo-upload" id="logoUpload" onclick="document.getElementById('logoInput').click()">
+        <div class="logo-upload" id="logoUpload" role="button" tabindex="0" aria-label="Choose a logo" onclick="document.getElementById('logoInput').click()" onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); this.click(); }">
           <span id="logoPlaceholder">+ Add Your Logo</span>
           <img id="logoImg" class="hidden" alt="Logo" />
-          <button class="logo-remove" onclick="event.stopPropagation(); removeLogo()">×</button>
-          <input type="file" id="logoInput" accept="image/*" onchange="handleLogo(event)" />
+          <button type="button" class="logo-remove" aria-label="Remove logo" onclick="event.stopPropagation(); removeLogo()">×</button>
+          <input type="file" id="logoInput" accept="image/*" onclick="event.stopPropagation()" onchange="handleLogo(event)" />
         </div>
       </div>
 
@@ -970,24 +1035,24 @@
       <div class="invoice-header">
         <div>
           <div class="invoice-title">INVOICE</div>
-          <input type="text" id="companyName" placeholder="Your Company Name" />
+          <input type="text" id="companyName" aria-label="Your company name" placeholder="Your Company Name" />
         </div>
         <div class="meta-fields">
           <div class="meta-row">
-            <label>Invoice #</label>
+            <label for="invoiceNumber">Invoice #</label>
             <input type="text" id="invoiceNumber" value="" />
           </div>
           <div class="meta-row">
-            <label>Date</label>
-            <input type="date" id="invoiceDate" />
+            <label for="invoiceDate">Date</label>
+            <input type="date" id="invoiceDate" oninput="followDueDate()" />
           </div>
           <div class="meta-row">
-            <label>Due Date</label>
-            <input type="date" id="dueDate" />
+            <label for="dueDate">Due Date</label>
+            <input type="date" id="dueDate" oninput="dueDateChosen = this.value !== ''" />
           </div>
           <div class="meta-row">
-            <label>Payment Terms</label>
-            <input type="text" id="paymentTerms" placeholder="Net 30" />
+            <label for="paymentTerms">Payment Terms</label>
+            <input type="text" id="paymentTerms" placeholder="Net 30" oninput="followDueDate()" />
           </div>
         </div>
       </div>
@@ -996,7 +1061,7 @@
       <div class="parties">
         <div class="party-block">
           <h3>Client / Company Name</h3>
-          <input type="text" id="billTo" placeholder="Enter client or company name" oninput="syncClientName(this)" />
+          <input type="text" id="billTo" aria-label="Client or company name" placeholder="Enter client or company name" oninput="syncClientName(this)" />
         </div>
       </div>
 
@@ -1027,7 +1092,7 @@
           </thead>
           <tbody id="itemsBody"></tbody>
         </table>
-        <button class="add-item-btn" onclick="addItem()">+ Add Line Item</button>
+        <button type="button" class="add-item-btn" onclick="addItem()">+ Add Line Item</button>
       </div>
 
       <!-- Totals -->
@@ -1039,7 +1104,7 @@
           </div>
           <div class="total-row">
             <span>Tax (%)</span>
-            <input type="number" id="taxRate" value="0" min="0" step="0.01" oninput="recalculate()" />
+            <input type="number" id="taxRate" aria-label="Tax percent" value="0" min="0" step="0.01" oninput="recalculate()" />
           </div>
           <div class="total-row">
             <span>Tax Amount</span>
@@ -1047,7 +1112,7 @@
           </div>
           <div class="total-row">
             <span>Discount</span>
-            <input type="number" id="discount" value="0" min="0" step="0.01" oninput="recalculate()" />
+            <input type="number" id="discount" aria-label="Discount amount" value="0" min="0" step="0.01" oninput="recalculate()" />
           </div>
           <div class="total-row grand">
             <span>Total Due</span>
@@ -1059,7 +1124,7 @@
       <!-- Notes -->
       <div class="notes-section">
         <h3>Notes</h3>
-        <textarea id="notes" placeholder="Add notes or payment instructions...">Thank you for your business. Payment is due within the stated terms. Please include invoice number with payment.</textarea>
+        <textarea id="notes" aria-label="Notes" placeholder="Add notes or payment instructions...">Thank you for your business. Payment is due within the stated terms. Please include invoice number with payment.</textarea>
       </div>
 
       <!-- Client Authorization / Signature -->
@@ -1068,15 +1133,15 @@
 
         <div class="sig-fields">
           <div class="sig-field">
-            <label>POC Name</label>
+            <label for="pocName">POC Name</label>
             <input type="text" id="pocName" placeholder="Point of Contact full name" oninput="updateSignaturePreview()" />
           </div>
           <div class="sig-field">
-            <label>Title</label>
+            <label for="pocTitle">Title</label>
             <input type="text" id="pocTitle" placeholder="e.g. Facilities Manager, IT Director" />
           </div>
           <div class="sig-field" style="grid-column: 1 / -1;">
-            <label>Client Name</label>
+            <label for="clientName">Client Name</label>
             <input type="text" id="clientName" placeholder="Company or individual name authorizing this invoice" oninput="syncClientName(this)" />
           </div>
         </div>
@@ -1086,7 +1151,7 @@
             <div class="sig-name" id="sigPreview"></div>
           </div>
           <div class="sig-date">
-            <input type="date" id="sigDate" />
+            <input type="date" id="sigDate" aria-label="Signature date" />
           </div>
         </div>
 
@@ -1099,23 +1164,23 @@
     <!-- Sidebar -->
     <aside class="sidebar">
       <div class="sidebar-card">
-        <button class="btn btn-primary" onclick="downloadPDF()">
+        <button type="button" class="btn btn-primary" onclick="downloadPDF()">
           ↓ Print / Save as PDF
         </button>
         <p style="font-size:11px;color:var(--muted);margin:6px 0 0 0;line-height:1.35;text-align:center;">
           1 page per address only (max 10)
         </p>
-        <button class="btn btn-secondary" onclick="saveDraft()">
+        <button type="button" class="btn btn-secondary" onclick="saveDraft()">
           💾 Save Draft
         </button>
-        <button class="btn btn-ghost" onclick="loadDraft()">
+        <button type="button" class="btn btn-ghost" onclick="loadDraft()">
           Load Last Draft
         </button>
 
         <div class="sidebar-divider"></div>
 
         <div class="settings-group">
-          <label>Currency</label>
+          <label for="currency">Currency</label>
           <select id="currency" onchange="recalculate()">
             <option value="USD">USD ($)</option>
             <option value="EUR">EUR (€)</option>
@@ -1134,7 +1199,7 @@
         <div class="sidebar-divider"></div>
 
         <div class="settings-group">
-          <label>Signature Font</label>
+          <label for="sigFont">Signature Font</label>
           <select id="sigFont" onchange="applySignatureStyle()">
             <option value='"Segoe Script", "Brush Script MT", "Apple Chancery", "Snell Roundhand", cursive'>Segoe Script</option>
             <option value='"Brush Script MT", "Segoe Script", cursive'>Brush Script</option>
@@ -1146,7 +1211,7 @@
         </div>
 
         <div class="settings-group">
-          <label>Signature Size <span id="sigSizeLabel">36px</span></label>
+          <label for="sigSize">Signature Size <span id="sigSizeLabel">36px</span></label>
           <input type="range" id="sigSize" min="22" max="52" value="36" step="1" oninput="applySignatureStyle()" style="width:100%;" />
         </div>
 
@@ -1188,10 +1253,12 @@
       return d;
     }
 
+    // Round half a cent up. Multiplying by 100 in binary can land just under the half
+    // (910.985 becomes 91098.49999999999), so drop that noise before rounding.
     function roundMoney(n) {
       const x = Number(n);
       if (!isFinite(x)) return 0;
-      return Math.round((x + Number.EPSILON) * 100) / 100;
+      return Math.round(Number((x * 100).toPrecision(15))) / 100;
     }
 
     function clampNonNegative(value) {
@@ -1212,8 +1279,21 @@
       return roundMoney(qty * (Number(item.rate) || 0));
     }
 
+    // Keep a fraction-of-a-cent rate the user typed (0.125), but show a rate worked out
+    // from a typed amount (100 / 3) in cents.
     function formatRateForInput(rate) {
-      return roundMoney(rate).toFixed(2);
+      const x = Number(rate) || 0;
+      const four = Math.round(x * 10000) / 10000;
+      if (four !== roundMoney(x) && Math.abs(x - four) < 1e-9) return String(four);
+      return roundMoney(x).toFixed(2);
+    }
+
+    // 55552.5 → 55,552.50. Up to four decimals for rates.
+    function groupDigits(num, currency, maxDecimals) {
+      return Number(num).toLocaleString(currency === 'INR' ? 'en-IN' : 'en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: maxDecimals || 2
+      });
     }
 
     function sumLineAmounts(itemList) {
@@ -1221,12 +1301,15 @@
       return cents / 100;
     }
 
+    // Tax is worked out on the subtotal, before the discount. Negative entries count as 0, and the
+    // discount stops at the amount owed, so the printed lines always add up to the total.
     function computeTotals(itemList, taxRate, discount) {
       const subtotal = sumLineAmounts(itemList);
-      const taxAmount = roundMoney(subtotal * ((parseFloat(taxRate) || 0) / 100));
-      const disc = parseFloat(discount) || 0;
-      const grand = Math.max(0, roundMoney(subtotal + taxAmount - disc));
-      return { subtotal: subtotal, taxAmount: taxAmount, discount: disc, grand: grand };
+      const rate = clampNonNegative(taxRate);
+      const taxAmount = roundMoney(subtotal * rate / 100);
+      const owed = roundMoney(subtotal + taxAmount);
+      const disc = Math.min(roundMoney(clampNonNegative(discount)), owed);
+      return { subtotal: subtotal, taxRate: rate, taxAmount: taxAmount, discount: disc, grand: roundMoney(owed - disc) };
     }
 
     // INV-1042 → INV-1043, 001042 → 001043. No trailing digits → DRAFT-1, DRAFT-2.
@@ -1238,7 +1321,7 @@
       if (match) {
         const prefix = match[1];
         const digits = match[2];
-        let next = String(parseInt(digits, 10) + index);
+        let next = String(BigInt(digits) + BigInt(index));
         if (next.length < digits.length) next = next.padStart(digits.length, '0');
         return prefix + next;
       }
@@ -1284,12 +1367,13 @@
           resolve('');
           return;
         }
-        if (dataUrl.length <= MAX_LOGO_CHARS) {
-          resolve(dataUrl);
-          return;
-        }
         const img = new Image();
         img.onload = function() {
+          // Small enough already. Decoding it first is what catches files that are not pictures.
+          if (dataUrl.length <= MAX_LOGO_CHARS) {
+            resolve(dataUrl);
+            return;
+          }
           try {
             let w = img.naturalWidth || img.width;
             let h = img.naturalHeight || img.height;
@@ -1457,6 +1541,30 @@
       document.getElementById('sigSizeLabel').textContent = size;
     }
 
+    // The due date follows the invoice date and "Net N" terms until someone picks a due date by hand.
+    let dueDateChosen = false;
+
+    // Days allowed by the payment terms, 30 when blank (the field's hint), null when it is some other wording.
+    function termDays(terms) {
+      const value = String(terms || '').trim();
+      if (value === '') return 30;
+      if (/\b(receipt|immediate(ly)?)\b/i.test(value)) return 0;
+      const net = value.match(/\bnet[\s-]*(\d{1,3})\b/i);
+      return net ? parseInt(net[1], 10) : null;
+    }
+
+    function expectedDueDate() {
+      const parts = document.getElementById('invoiceDate').value.split('-').map(Number);
+      const days = termDays(document.getElementById('paymentTerms').value);
+      if (parts.length !== 3 || !parts[0] || days === null) return '';
+      return localISODate(addLocalDays(new Date(parts[0], parts[1] - 1, parts[2]), days));
+    }
+
+    function followDueDate() {
+      const due = expectedDueDate();
+      if (!dueDateChosen && due) document.getElementById('dueDate').value = due;
+    }
+
     function randomInvoiceNumber() {
       return Math.floor(Math.random() * (20000 - 10000 + 1)) + 10000;
     }
@@ -1484,6 +1592,7 @@
       updateAddressCount();
       updateSignaturePreview();
       applySignatureStyle();
+      markClean();
     });
 
     // Logo handling
@@ -1500,11 +1609,13 @@
         prepareLogoDataUrl(ev.target.result).then(function(dataUrl) {
           applyLogoSrc(dataUrl);
         }).catch(function() {
-          alert('Could not read that image. Please try a different file.');
+          e.target.value = '';
+          alert('This browser could not open that image. Please use a PNG or JPG file.');
         });
       };
       reader.onerror = function() {
-        alert('Could not read that image. Please try a different file.');
+        e.target.value = '';
+        alert('This browser could not open that image. Please use a PNG or JPG file.');
       };
       reader.readAsDataURL(file);
     }
@@ -1561,11 +1672,11 @@
       for (var i = 0; i < addresses.length; i++) {
         var addr = addresses[i];
         html += '<div class="address-item">' +
-          '<input type="text" value="' + escapeHtml(addr.label) + '" placeholder="Label (e.g. DC, HQ)" ' +
+          '<input type="text" value="' + escapeHtml(addr.label) + '" aria-label="Address label" placeholder="Label (e.g. DC, HQ)" ' +
           'oninput="updateAddress(' + addr.id + ', \'label\', this.value)" />' +
-          '<textarea placeholder="Street, City, State ZIP" ' +
+          '<textarea aria-label="Address" placeholder="Street, City, State ZIP" ' +
           'oninput="updateAddress(' + addr.id + ', \'address\', this.value)">' + escapeHtml(addr.address) + '</textarea>' +
-          '<button class="remove-addr" title="Remove" onclick="removeAddress(' + addr.id + ')">×</button>' +
+          '<button type="button" class="remove-addr" title="Remove" aria-label="Remove" onclick="removeAddress(' + addr.id + ')">×</button>' +
           '</div>';
       }
       list.innerHTML = html;
@@ -1641,23 +1752,27 @@
         const tr = document.createElement('tr');
         tr.setAttribute('data-item-id', item.id);
         tr.innerHTML = `
-          <td><input type="text" value="${escapeHtml(item.description)}" placeholder="Description of item/service..."
+          <td><input type="text" aria-label="Description" value="${escapeHtml(item.description)}" placeholder="Description of item/service..."
                      oninput="updateItem(${item.id}, 'description', this.value)" /></td>
-          <td><input class="qty-input" type="number" min="0" step="0.01" value="${item.qty}"
+          <td data-label="Qty"><input aria-label="Quantity" class="qty-input" type="number" min="0" step="0.01" value="${item.qty}"
                      oninput="updateItem(${item.id}, 'qty', this.value)" /></td>
-          <td><input class="rate-input" type="number" min="0" step="0.01" value="${formatRateForInput(item.rate)}"
+          <td data-label="Rate"><input aria-label="Rate" class="rate-input" type="number" min="0" step="0.01" value="${formatRateForInput(item.rate)}"
                      oninput="updateItem(${item.id}, 'rate', this.value)" /></td>
-          <td class="amount-cell">
-            <input class="amount-input" type="number" min="0" step="0.01" value="${amount}"
+          <td class="amount-cell" data-label="Amount">
+            <input aria-label="Amount" class="amount-input" type="number" min="0" step="0.01" value="${amount}"
                    oninput="updateItem(${item.id}, 'amount', this.value)" style="text-align:right;width:100%;" />
           </td>
-          <td><button class="remove-row" onclick="removeItem(${item.id})" title="Remove">×</button></td>
+          <td><button type="button" class="remove-row" onclick="removeItem(${item.id})" title="Remove" aria-label="Remove">×</button></td>
         `;
         tbody.appendChild(tr);
       });
     }
 
     function recalculate() {
+      ['taxRate', 'discount'].forEach(function(id) {
+        const el = document.getElementById(id);
+        if (Number(el.value) < 0) el.value = '0';
+      });
       const totals = computeTotals(
         items,
         document.getElementById('taxRate').value,
@@ -1671,7 +1786,7 @@
     function formatMoney(num, currency) {
       const cur = currency || document.getElementById('currency').value;
       const sym = currencySymbols[cur] || '$';
-      return sym + roundMoney(num).toFixed(2);
+      return sym + groupDigits(roundMoney(num), cur);
     }
 
     function escapeHtml(str) {
@@ -1737,12 +1852,12 @@
         const page = document.createElement('div');
         page.className = 'invoice-page';
 
-        let logoHtml = data.logo ? `<img class="print-logo" src="${data.logo}" alt="Logo" />` : '';
+        let logoHtml = data.logo ? `<img class="print-logo" src="${escapeHtml(data.logo)}" alt="Logo" />` : '';
 
         let rowsHtml = '';
         data.items.forEach(item => {
-          const amount = lineAmount(item).toFixed(2);
-          const rateText = roundMoney(item.rate).toFixed(2);
+          const amount = groupDigits(lineAmount(item), data.currency);
+          const rateText = groupDigits(formatRateForInput(item.rate), data.currency, 4);
           rowsHtml += `
             <tr>
               <td>${escapeHtml(item.description) || '&nbsp;'}</td>
@@ -1802,28 +1917,25 @@
           <div class="print-totals">
             <div class="print-total-row">
               <span>Subtotal</span>
-              <span class="print-subtotal">${sym}${totals.subtotal.toFixed(2)}</span>
+              <span class="print-subtotal">${sym}${groupDigits(totals.subtotal, data.currency)}</span>
             </div>
             <div class="print-total-row">
-              <span>Tax (${data.taxRate}%)</span>
-              <span>${sym}${totals.taxAmount.toFixed(2)}</span>
+              <span>Tax (${totals.taxRate}%)</span>
+              <span>${sym}${groupDigits(totals.taxAmount, data.currency)}</span>
             </div>
             ${totals.discount > 0 ? `
             <div class="print-total-row">
               <span>Discount</span>
-              <span>-${sym}${roundMoney(totals.discount).toFixed(2)}</span>
+              <span>-${sym}${groupDigits(totals.discount, data.currency)}</span>
             </div>` : ''}
             <div class="print-total-row grand">
               <span>Total Due</span>
-              <span class="print-grand">${sym}${totals.grand.toFixed(2)}</span>
+              <span class="print-grand">${sym}${groupDigits(totals.grand, data.currency)}</span>
             </div>
           </div>
 
           ${data.notes ? `
-          <div class="print-notes">
-            <div class="print-label">Notes</div>
-            ${escapeHtml(data.notes)}
-          </div>` : ''}
+          <div class="print-notes"><div class="print-label">Notes</div>${escapeHtml(data.notes)}</div>` : ''}
 
           <div class="print-sig-section">
             <div class="print-label" style="margin-bottom:10px;">Client Authorization</div>
@@ -1863,8 +1975,10 @@
     }
 
     // Draft save/load (localStorage)
-    function saveDraft() {
-      const data = {
+    const DRAFT_KEY = 'localInvoiceDraft';
+
+    function collectDraft() {
+      return {
         invoiceNumber: document.getElementById('invoiceNumber').value,
         invoiceDate: document.getElementById('invoiceDate').value,
         dueDate: document.getElementById('dueDate').value,
@@ -1885,88 +1999,126 @@
         items: items.map(normalizeItem),
         logo: currentLogoForSave()
       };
-      const write = function(payload) {
+    }
+
+    // One saved draft per tool. Browsers can block storage altogether, so reading can throw too.
+    // Returns the draft object, null when there is none, or undefined after telling the user why not.
+    function readDraft() {
+      let raw;
+      try {
+        raw = localStorage.getItem(DRAFT_KEY);
+      } catch (err) {
+        alert('This browser is blocking storage for this page, so drafts cannot be saved or loaded here.');
+        return undefined;
+      }
+      if (!raw) return null;
+      try {
+        const data = JSON.parse(raw);
+        if (data && typeof data === 'object' && !Array.isArray(data)) return data;
+      } catch (err) { /* reported below */ }
+      alert('Could not load draft. The saved copy is damaged. Nothing on this page was changed.');
+      return undefined;
+    }
+
+    // Rows from a saved draft, with fresh ids so two rows can never share one.
+    function draftRows(list, make) {
+      return (Array.isArray(list) ? list : [])
+        .filter(function(row) { return row && typeof row === 'object'; })
+        .map(function(row, i) {
+          const out = make(row);
+          out.id = i + 1;
+          return out;
+        });
+    }
+
+    function text(value) {
+      return value == null ? '' : String(value);
+    }
+
+    // What the form looked like when it was last opened, saved, loaded or reset.
+    let cleanState = '';
+    function markClean() { cleanState = JSON.stringify(collectDraft()); }
+    function hasUnsavedWork() { return JSON.stringify(collectDraft()) !== cleanState; }
+
+    function saveDraft() {
+      const data = collectDraft();
+      let previous = null;
+      try { previous = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (err) { /* nothing usable to protect */ }
+      if (previous && previous.invoiceNumber && String(previous.invoiceNumber) !== data.invoiceNumber &&
+          !confirm('The saved draft is invoice ' + previous.invoiceNumber + '. Only one draft is kept. Replace it with ' + (data.invoiceNumber || 'this one') + '?')) return;
+
+      const write = function() {
+        const payload = JSON.stringify(data);
         try {
-          localStorage.setItem('localInvoiceDraft', JSON.stringify(payload));
+          localStorage.setItem(DRAFT_KEY, payload);
         } catch (err) {
-          alert('Could not save this draft. Browser storage is full, usually because the logo is too large. Remove the logo or choose a smaller image, then try again.');
+          if (err && err.name === 'SecurityError') {
+            alert('This browser is blocking storage for this page, so drafts cannot be saved or loaded here.');
+          } else {
+            alert('Could not save this draft. Browser storage is full, usually because the logo is too large. Remove the logo or choose a smaller image, then try again.');
+          }
           return;
         }
+        cleanState = payload;
         alert('Draft saved locally in your browser.');
       };
       if (data.logo && data.logo.length > MAX_LOGO_CHARS) {
         prepareLogoDataUrl(data.logo).then(function(smaller) {
           applyLogoSrc(smaller);
           data.logo = currentLogoForSave();
-          write(data);
-        }).catch(function() {
-          write(data);
-        });
+          write();
+        }).catch(write);
         return;
       }
-      write(data);
+      write();
     }
 
     function loadDraft() {
-      const raw = localStorage.getItem('localInvoiceDraft');
-      if (!raw) {
+      const data = readDraft();
+      if (data === undefined) return;
+      if (data === null) {
         alert('No saved draft found.');
         return;
       }
-      try {
-        const data = JSON.parse(raw);
-        document.getElementById('invoiceNumber').value = data.invoiceNumber || '1';
-        document.getElementById('invoiceDate').value = data.invoiceDate || '';
-        document.getElementById('dueDate').value = data.dueDate || '';
-        document.getElementById('paymentTerms').value = data.paymentTerms || '';
-        document.getElementById('companyName').value = data.companyName || '';
-        document.getElementById('billTo').value = data.billTo || '';
-        document.getElementById('notes').value = data.notes != null ? data.notes : '';
-        document.getElementById('taxRate').value = data.taxRate || 0;
-        document.getElementById('discount').value = data.discount || 0;
-        document.getElementById('currency').value = data.currency || 'USD';
-        document.getElementById('pocName').value = data.pocName || '';
-        document.getElementById('pocTitle').value = data.pocTitle || '';
-        document.getElementById('clientName').value = data.clientName || '';
-        document.getElementById('sigDate').value = data.sigDate || '';
-        if (data.sigFont) document.getElementById('sigFont').value = data.sigFont;
-        if (data.sigSize) document.getElementById('sigSize').value = data.sigSize;
-        updateSignaturePreview();
+      if (hasUnsavedWork() && !confirm('Load the saved draft? What is on the page now has not been saved and will be replaced.')) return;
 
-        addresses = data.addresses || [];
-        // Ensure address IDs are unique integers and nextAddressId is ahead of them
-        var maxAddrId = 0;
-        for (var ai = 0; ai < addresses.length; ai++) {
-          if (typeof addresses[ai].id !== 'number' || addresses[ai].id !== addresses[ai].id) {
-            addresses[ai].id = ++maxAddrId;
-          } else {
-            maxAddrId = Math.max(maxAddrId, addresses[ai].id);
-          }
-        }
-        nextAddressId = maxAddrId + 1;
+      document.getElementById('invoiceNumber').value = data.invoiceNumber || '1';
+      document.getElementById('invoiceDate').value = data.invoiceDate || '';
+      document.getElementById('dueDate').value = data.dueDate || '';
+      document.getElementById('paymentTerms').value = data.paymentTerms || '';
+      document.getElementById('companyName').value = data.companyName || '';
+      document.getElementById('billTo').value = data.billTo || '';
+      document.getElementById('notes').value = data.notes != null ? data.notes : '';
+      document.getElementById('taxRate').value = clampNonNegative(data.taxRate);
+      document.getElementById('discount').value = clampNonNegative(data.discount);
+      document.getElementById('currency').value = currencySymbols[data.currency] ? data.currency : 'USD';
+      document.getElementById('pocName').value = data.pocName || '';
+      document.getElementById('pocTitle').value = data.pocTitle || '';
+      document.getElementById('clientName').value = data.clientName || '';
+      document.getElementById('sigDate').value = data.sigDate || '';
+      if (data.sigFont) document.getElementById('sigFont').value = data.sigFont;
+      if (data.sigSize) document.getElementById('sigSize').value = data.sigSize;
+      updateSignaturePreview();
+      dueDateChosen = document.getElementById('dueDate').value !== expectedDueDate();
 
-        items = data.items && data.items.length ? data.items.map(normalizeItem) : [{ id: 1, description: '', qty: 1, rate: 0, amount: 0 }];
-        var maxItemId = 0;
-        for (var ii = 0; ii < items.length; ii++) {
-          if (typeof items[ii].id !== 'number') items[ii].id = ++maxItemId;
-          else maxItemId = Math.max(maxItemId, items[ii].id);
-        }
-        nextItemId = maxItemId + 1;
+      addresses = draftRows(data.addresses, function(a) {
+        return { label: text(a.label), address: text(a.address) };
+      }).slice(0, MAX_ADDRESSES);
+      nextAddressId = addresses.length + 1;
 
-        if (data.logo && String(data.logo).indexOf('data:image/') === 0) {
-          applyLogoSrc(data.logo);
-        } else {
-          removeLogo();
-        }
+      items = draftRows(data.items, normalizeItem);
+      if (!items.length) items = [normalizeItem({ id: 1 })];
+      nextItemId = items.length + 1;
 
-        renderAddresses();
-        renderItems();
-        recalculate();
-        updateAddressCount();
-        alert('Draft loaded.');
-      } catch (e) {
-        alert('Could not load draft.');
-      }
+      if (text(data.logo).indexOf('data:image/') === 0) applyLogoSrc(data.logo);
+      else removeLogo();
+
+      renderAddresses();
+      renderItems();
+      recalculate();
+      updateAddressCount();
+      markClean();
+      alert('Draft loaded.');
     }
 
     function resetInvoice() {
@@ -1975,6 +2127,7 @@
       items = [];
       nextAddressId = 1;
       nextItemId = 1;
+      dueDateChosen = false;
       document.getElementById('invoiceNumber').value = randomInvoiceNumber();
       resetControl('companyName');
       resetControl('billTo');
@@ -1999,6 +2152,7 @@
       renderAddresses();
       recalculate();
       updateAddressCount();
+      markClean();
     }
   </script>
 </body>

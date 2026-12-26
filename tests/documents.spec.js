@@ -378,5 +378,191 @@ for (const doc of PAGES) {
       await expect(page.locator('#printContainer')).toBeEmpty();
       await expect(page).toHaveTitle(doc.title);
     });
+
+    test('half cents round up', async ({ page }) => {
+      await page.locator('.qty-input').fill('8.35');
+      await page.locator('.rate-input').fill('109.1');
+      await expect(page.locator('.amount-input')).toHaveValue('910.99');
+    });
+
+    test('a rate with a fraction of a cent prints as typed, and large amounts are grouped', async ({ page }) => {
+      await page.locator('.qty-input').fill('100000');
+      await page.locator('.rate-input').fill('0.125');
+      await page.getByRole('button', { name: /Add Line Item/ }).click();
+      await expect(page.locator('.rate-input').first()).toHaveValue('0.125');
+      await buildPrint(page);
+      expect(await frameCell(page, '.print-rate')).toBe('$0.125');
+      expect(await frameCell(page, '.print-amount')).toBe('$12,500.00');
+    });
+
+    test('a file that is not a readable picture is refused and the old logo stays', async ({ page }) => {
+      await page.evaluate((src) => applyLogoSrc(src), TINY_GIF);
+      await page.setInputFiles('#logoInput', { name: 'photo.heic', mimeType: 'image/heic', buffer: Buffer.from('not a picture') });
+      await expect.poll(() => dialogs.join(' ')).toMatch(/could not open that image/i);
+      expect(await page.evaluate(() => currentLogoForSave())).toBe(TINY_GIF);
+    });
+
+    test('very long document numbers count up exactly', async ({ page }) => {
+      await page.locator(doc.number).fill('20261226000000000019');
+      await addAddresses(page, ['100 Main', '200 Main']);
+      await buildPrint(page);
+      expect(await frameDocNumbers(page)).toEqual(['20261226000000000019', '20261226000000000020']);
+    });
+
+    test('blocked storage is explained instead of doing nothing', async ({ page }) => {
+      await page.evaluate(() => {
+        Object.defineProperty(window, 'localStorage', {
+          configurable: true,
+          get() { throw new DOMException('denied', 'SecurityError'); },
+        });
+      });
+      await page.getByRole('button', { name: /Load Last Draft/ }).click();
+      await page.getByRole('button', { name: /Save Draft/ }).click();
+      expect(dialogs).toHaveLength(2);
+      for (const message of dialogs) expect(message).toMatch(/blocking storage/i);
+    });
+
+    test('a damaged draft changes nothing on the page', async ({ page }) => {
+      await page.locator('#companyName').fill('Acme');
+      for (const bad of ['{"notes":', '[1]', '"text"']) {
+        await page.evaluate(([key, value]) => localStorage.setItem(key, value), [doc.draftKey, bad]);
+        await page.getByRole('button', { name: /Load Last Draft/ }).click();
+        expect(dialogs.pop()).toMatch(/Could not load draft/);
+        await expect(page.locator('#companyName')).toHaveValue('Acme');
+      }
+    });
+
+    test('draft rows that share an id are still separate, and addresses stop at ten', async ({ page }) => {
+      await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({
+        items: [{ id: 1, description: 'One', qty: 1, rate: 5 }, null, { id: 1, description: 'Two', qty: 1, rate: 6 }],
+        addresses: Array.from({ length: 14 }, (_, i) => ({ id: 3, label: 'Site ' + i, address: 'x' })),
+      })), doc.draftKey);
+      await page.getByRole('button', { name: /Load Last Draft/ }).click();
+      await expect(page.locator('#addressCount')).toHaveText('10 / 10');
+      await page.locator('#itemsBody tr').first().getByRole('button', { name: 'Remove' }).click();
+      await expect(page.locator('#itemsBody tr')).toHaveCount(1);
+      await expect(page.locator('#itemsBody input').first()).toHaveValue('Two');
+    });
+
+    test('it asks before loading over unsaved work or replacing a different draft', async ({ page }) => {
+      page.removeAllListeners('dialog');
+      const seen = [];
+      let accept = false;
+      page.on('dialog', async (dialog) => {
+        seen.push([dialog.type(), dialog.message()]);
+        await (accept || dialog.type() === 'alert' ? dialog.accept() : dialog.dismiss());
+      });
+      const save = page.getByRole('button', { name: /Save Draft/ });
+      const load = page.getByRole('button', { name: /Load Last Draft/ });
+
+      await page.locator(doc.number).fill('A-1');
+      await page.locator('#companyName').fill('First');
+      await save.click();
+      await load.click();
+      expect(seen.map((d) => d[0])).toEqual(['alert', 'alert']);
+
+      await page.locator('#companyName').fill('Second');
+      await load.click();
+      expect(seen.at(-1)[0]).toBe('confirm');
+      await expect(page.locator('#companyName')).toHaveValue('Second');
+
+      await page.locator(doc.number).fill('B-2');
+      await save.click();
+      expect(seen.at(-1)[1]).toContain('A-1');
+      expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).companyName, doc.draftKey)).toBe('First');
+
+      accept = true;
+      await save.click();
+      expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).companyName, doc.draftKey)).toBe('Second');
+    });
+
+    test('the page fits a phone and the description is usable', async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 740 });
+      await addAddresses(page, ['100 Main']);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      const box = await page.locator('#itemsBody input').first().boundingBox();
+      expect(box.width).toBeGreaterThan(200);
+    });
+
+    test('every field has a name for screen readers', async ({ page }) => {
+      await addAddresses(page, ['100 Main']);
+      if (doc.name === 'work order') await page.locator('#addCheckBtn').click();
+      const unnamed = await page.evaluate(() => Array.from(document.querySelectorAll('.app-container input:not([type=file]), .app-container select, .app-container textarea, button'))
+        .filter((el) => !el.getAttribute('aria-label') && !(el.labels && el.labels.length) && !/\w/.test(el.textContent))
+        .map((el) => el.id || el.outerHTML.slice(0, 80)));
+      expect(unnamed).toEqual([]);
+    });
+
+    test('the page cannot contact anything, and still prints with its styles', async ({ page }) => {
+      const asked = [];
+      await page.route('**/leak*', (route) => { asked.push(route.request().url()); return route.abort(); });
+      const result = await page.evaluate(async () => {
+        const img = new Image();
+        img.src = '/leak.png';
+        return fetch('/leak').then(() => 'sent', () => 'blocked');
+      });
+      expect(result).toBe('blocked');
+      expect(asked).toEqual([]);
+      await buildPrint(page);
+      expect(await page.evaluate(() => document.querySelector('iframe[data-print-frame]').contentDocument.styleSheets[0].cssRules.length)).toBeGreaterThan(50);
+    });
   });
 }
+
+test('a line item is never cut in half between two printed sheets', async ({ page }) => {
+  for (const doc of PAGES) {
+    await installPrintStub(page);
+    await page.goto('/' + doc.file);
+    await buildPrint(page);
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('#printContainer .print-table tbody tr').first()).toHaveCSS('break-inside', 'avoid');
+    await expect(page.locator('#printContainer .print-sig-section')).toHaveCSS('break-inside', 'avoid');
+    await page.emulateMedia({ media: 'screen' });
+  }
+});
+
+test('invoice tax and discount can never make the printed lines disagree with the total', async ({ page }) => {
+  await installPrintStub(page);
+  await page.goto('/Ethical_Invoice.html');
+  await page.locator('.rate-input').fill('100');
+  for (const id of ['#taxRate', '#discount']) {
+    await page.locator(id).evaluate((el) => {
+      el.value = '-50';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await expect(page.locator(id)).toHaveValue('0');
+  }
+  await expect(page.locator('#grandTotal')).toHaveText('$100.00');
+
+  await page.locator('#taxRate').fill('10');
+  await page.locator('#discount').fill('500');
+  await expect(page.locator('#grandTotal')).toHaveText('$0.00');
+  await buildPrint(page);
+  const lines = await page.evaluate(() => Array.from(document.querySelector('iframe[data-print-frame]').contentDocument.querySelectorAll('.print-total-row span:last-child')).map((el) => el.textContent));
+  expect(lines).toEqual(['$100.00', '$10.00', '-$110.00', '$0.00']);
+});
+
+test('invoice due date follows the date and terms until one is picked', async ({ page }) => {
+  await page.goto('/Ethical_Invoice.html');
+  const due = page.locator('#dueDate');
+  await page.locator('#invoiceDate').fill('2027-01-31');
+  await expect(due).toHaveValue('2027-03-02');
+  await page.locator('#paymentTerms').fill('Net 15');
+  await expect(due).toHaveValue('2027-02-15');
+  await page.locator('#paymentTerms').fill('Due on receipt');
+  await expect(due).toHaveValue('2027-01-31');
+  await due.fill('2027-04-01');
+  await page.locator('#paymentTerms').fill('Net 60');
+  await page.locator('#invoiceDate').fill('2027-02-10');
+  await expect(due).toHaveValue('2027-04-01');
+});
+
+test('work order leaves blank checklist tasks off the printout', async ({ page }) => {
+  await installPrintStub(page);
+  await page.goto('/Ethical_WorkOrder.html');
+  await page.locator('#addCheckBtn').click();
+  await page.locator('#addCheckBtn').click();
+  await page.locator('.check-item input[type="text"]').first().fill('Check the panel');
+  await buildPrint(page);
+  expect(await page.evaluate(() => document.querySelector('iframe[data-print-frame]').contentDocument.querySelectorAll('.print-check-item').length)).toBe(1);
+});
