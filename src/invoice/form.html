@@ -1,0 +1,121 @@
+    <div class="doc-card" id="invoice">
+{{logo}}
+
+      <!-- Title + Meta -->
+      <div class="doc-header">
+        <div>
+          <div class="doc-title">INVOICE</div>
+          <input type="text" id="companyName" aria-label="Your company name" placeholder="Your Company Name" />
+        </div>
+        <div class="meta-fields">
+          <div class="meta-row">
+            <label for="invoiceNumber">Invoice #</label>
+            <input type="text" id="invoiceNumber" value="" />
+          </div>
+          <div class="meta-row">
+            <label for="invoiceDate">Date</label>
+            <input type="date" id="invoiceDate" oninput="followDueDate()" />
+          </div>
+          <div class="meta-row">
+            <label for="dueDate">Due Date</label>
+            <input type="date" id="dueDate" oninput="dueDateChosen = this.value !== ''" />
+          </div>
+          <div class="meta-row">
+            <label for="paymentTerms">Payment Terms</label>
+            <input type="text" id="paymentTerms" placeholder="Net 30" oninput="followDueDate()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Client / Company Name -->
+      <div class="parties">
+        <div class="party-block">
+          <h3>Client / Company Name</h3>
+          <input type="text" id="billTo" aria-label="Client or company name" placeholder="Enter client or company name" oninput="syncClientName(this)" />
+        </div>
+      </div>
+
+{{addresses}}
+
+      <!-- Line Items -->
+      <div class="items-section">
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th>Item / Description</th>
+              <th>Qty</th>
+              <th>Rate</th>
+              <th>Amount</th>
+              <th style="width:36px;"></th>
+            </tr>
+          </thead>
+          <tbody id="itemsBody"></tbody>
+        </table>
+        <button type="button" class="add-row-btn" onclick="addItem()">+ Add Line Item</button>
+      </div>
+
+      <!-- Totals -->
+      <div class="totals-section">
+        <div class="totals-box">
+          <div class="total-row">
+            <span>Subtotal</span>
+            <span id="subtotal">$0.00</span>
+          </div>
+          <div class="total-row">
+            <span>Tax (%)</span>
+            <input type="number" id="taxRate" aria-label="Tax percent" value="0" min="0" step="0.01" oninput="recalculate()" />
+          </div>
+          <div class="total-row">
+            <span>Tax Amount</span>
+            <span id="taxAmount">$0.00</span>
+          </div>
+          <div class="total-row">
+            <span>Discount</span>
+            <input type="number" id="discount" aria-label="Discount amount" value="0" min="0" step="0.01" oninput="recalculate()" />
+          </div>
+          <div class="total-row grand">
+            <span>Total Due</span>
+            <span id="grandTotal">$0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="notes-section">
+        <h3>Notes</h3>
+        <textarea id="notes" aria-label="Notes" placeholder="Add notes or payment instructions...">Thank you for your business. Payment is due within the stated terms. Please include invoice number with payment.</textarea>
+      </div>
+
+      <!-- Client Authorization / Signature -->
+      <div class="signature-section">
+        <h3>Client Authorization</h3>
+
+        <div class="sig-fields">
+          <div class="sig-field">
+            <label for="pocName">POC Name</label>
+            <input type="text" id="pocName" placeholder="Point of Contact full name" oninput="updateSignaturePreview()" />
+          </div>
+          <div class="sig-field">
+            <label for="pocTitle">Title</label>
+            <input type="text" id="pocTitle" placeholder="e.g. Facilities Manager, IT Director" />
+          </div>
+          <div class="sig-field" style="grid-column: 1 / -1;">
+            <label for="clientName">Client Name</label>
+            <input type="text" id="clientName" placeholder="Company or individual name authorizing this invoice" oninput="syncClientName(this)" />
+          </div>
+        </div>
+
+        <div class="signature-block">
+          <div class="sig-line">
+            <div class="sig-name" id="sigPreview"></div>
+          </div>
+          <div class="sig-date">
+            <input type="date" id="sigDate" aria-label="Signature date" />
+          </div>
+        </div>
+
+        <p class="certification-text">
+          I hereby certify that the information contained herein is true, accurate, and complete to the best of my knowledge and belief.
+        </p>
+      </div>
+    </div>

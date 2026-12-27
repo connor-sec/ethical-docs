@@ -1,0 +1,9 @@
+      <!-- Logo -->
+      <div class="logo-section">
+        <div class="logo-upload" id="logoUpload" role="button" tabindex="0" aria-label="Choose a logo" onclick="document.getElementById('logoInput').click()" onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); this.click(); }">
+          <span id="logoPlaceholder">+ Add Your Logo</span>
+          <img id="logoImg" class="hidden" alt="Logo" />
+          <button type="button" class="logo-remove" aria-label="Remove logo" onclick="event.stopPropagation(); removeLogo()">×</button>
+          <input type="file" id="logoInput" accept="image/*" onclick="event.stopPropagation()" onchange="handleLogo(event)" />
+        </div>
+      </div>

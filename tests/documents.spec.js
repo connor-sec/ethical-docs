@@ -476,6 +476,123 @@ for (const doc of PAGES) {
       expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).companyName, doc.draftKey)).toBe('Second');
     });
 
+    test('an exported draft opens on another machine with everything in it', async ({ page, browser }) => {
+      await page.locator(doc.number).fill('AB/1042');
+      await page.locator('#companyName').fill('Example Facilities');
+      await page.locator('#engagementRef').fill('SOW-2026-014');
+      await page.locator('#notes').fill('Line one\nLine <two> & "three"');
+      await page.locator('#currency').selectOption('EUR');
+      await page.locator('#sigSize').fill('44');
+      await page.locator('.rate-input').fill('0.125');
+      await page.locator('.qty-input').fill('8');
+      await addAddresses(page, ['1 Example Street', '2 Example Street']);
+      await page.evaluate((gif) => applyLogoSrc(gif), TINY_GIF);
+      const before = await page.evaluate(() => collectDraft());
+
+      const waiting = page.waitForEvent('download');
+      await page.getByRole('button', { name: 'Export Draft' }).click();
+      const download = await waiting;
+      expect(download.suggestedFilename()).toBe(doc.name.replace(' ', '-') + '-AB-1042.json');
+      const saved = await download.path();
+
+      const other = await browser.newContext();
+      const second = await other.newPage();
+      const messages = [];
+      second.on('dialog', (dialog) => { messages.push(dialog.message()); dialog.accept(); });
+      await second.goto('/' + doc.file);
+      await second.locator('#draftFile').setInputFiles({ name: 'draft.json', mimeType: 'application/json', buffer: fs.readFileSync(saved) });
+      await expect.poll(() => messages.join()).toMatch(/Draft imported/);
+      expect(messages).toHaveLength(1);
+      expect(await second.evaluate(() => collectDraft())).toEqual(before);
+      await expect(second.locator('#addressCount')).toHaveText('2 / 10');
+      await other.close();
+    });
+
+    test('files that are not a draft for this tool change nothing', async ({ page }) => {
+      page.removeAllListeners('dialog');
+      const messages = [];
+      page.on('dialog', (dialog) => { messages.push(dialog.message()); dialog.accept(); });
+      await page.locator('#companyName').fill('Keep me');
+      const before = await page.evaluate(() => collectDraft());
+      const good = await page.evaluate(() => ({ format: FILE_FORMAT, version: FILE_VERSION, document: DOC.noun, draft: {} }));
+      const files = [
+        ['{ broken', /not a draft/],
+        ['null', /not a draft/],
+        ['{"companyName":"Other"}', /not a draft/],
+        [JSON.stringify({ ...good, draft: [] }), /not a draft/],
+        [JSON.stringify({ ...good, version: 2 }), /different version/],
+        [JSON.stringify({ ...good, document: doc.name === 'invoice' ? 'work order' : 'invoice' }), /different document/],
+        [' '.repeat(10 * 1024 * 1024 + 1), /too large/],
+      ];
+      for (const [content, reason] of files) {
+        messages.length = 0;
+        await page.locator('#draftFile').setInputFiles({ name: 'draft.json', mimeType: 'application/json', buffer: Buffer.from(content) });
+        await expect.poll(() => messages.join()).toMatch(reason);
+        expect(messages.join()).toContain('Nothing on this page was changed');
+        expect(await page.evaluate(() => collectDraft())).toEqual(before);
+      }
+    });
+
+    test('import asks before replacing unsaved work, and odd values cannot break the page', async ({ page }) => {
+      page.removeAllListeners('dialog');
+      const messages = [];
+      let answer = false;
+      page.on('dialog', (dialog) => { messages.push(dialog.message()); return answer ? dialog.accept() : dialog.dismiss(); });
+      await page.locator('#companyName').fill('Unsaved');
+      const content = await page.evaluate(() => JSON.stringify({
+        format: FILE_FORMAT, version: FILE_VERSION, document: DOC.noun,
+        draft: {
+          companyName: '<img src=x onerror="window.__ran=1">', currency: 'XYZ', sigFont: 'nope', sigSize: 900, logo: 'https://example.com/x.png',
+          items: [{ description: '"><script>window.__ran=1</script>', qty: -4, rate: 'x', type: '"><b>' }, null, 7], addresses: 'none',
+        },
+      }));
+      const send = () => page.locator('#draftFile').setInputFiles({ name: 'draft.json', mimeType: 'application/json', buffer: Buffer.from(content) });
+      await send();
+      await expect.poll(() => messages.join()).toMatch(/has not been saved/);
+      await expect(page.locator('#companyName')).toHaveValue('Unsaved');
+
+      answer = true;
+      await send();
+      await expect.poll(() => messages.join()).toMatch(/Draft imported/);
+      await expect(page.locator('#companyName')).toHaveValue('<img src=x onerror="window.__ran=1">');
+      await buildPrint(page);
+      const state = await page.evaluate(() => ({ ran: window.__ran, data: collectDraft() }));
+      expect(state.ran).toBeUndefined();
+      expect(state.data).toMatchObject({ currency: 'USD', sigSize: '36', logo: '', addresses: [] });
+      expect(state.data.sigFont).toContain('Segoe Script');
+      expect(state.data.items).toHaveLength(1);
+      expect(state.data.items[0]).toMatchObject({ qty: 0, rate: 0, amount: 0 });
+    });
+
+    test('the engagement reference is saved but never printed, and Reset clears it', async ({ page }) => {
+      page.removeAllListeners('dialog');
+      page.on('dialog', (dialog) => dialog.accept());
+      const field = page.getByLabel('Engagement Reference');
+      await field.fill('SOW-SECRET-77');
+      await addAddresses(page, ['1 Example Street', '2 Example Street']);
+      await buildPrint(page);
+      const printed = await page.evaluate(() => document.querySelector('iframe[data-print-frame]').contentDocument.documentElement.outerHTML);
+      expect(printed).toContain('1 Example Street');
+      expect(printed).not.toContain('SOW-SECRET-77');
+      expect(printed).not.toMatch(/engagement/i);
+
+      await page.getByRole('button', { name: 'Save Draft' }).click();
+      expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).engagementRef, doc.draftKey)).toBe('SOW-SECRET-77');
+      await page.getByRole('button', { name: 'Reset' }).click();
+      await expect(field).toHaveValue('');
+      await page.getByRole('button', { name: 'Load Last Draft' }).click();
+      await expect(field).toHaveValue('SOW-SECRET-77');
+
+      // Drafts from before this field existed still load, with the field empty.
+      await page.evaluate((key) => {
+        const old = JSON.parse(localStorage.getItem(key));
+        delete old.engagementRef;
+        localStorage.setItem(key, JSON.stringify(old));
+      }, doc.draftKey);
+      await page.getByRole('button', { name: 'Load Last Draft' }).click();
+      await expect(field).toHaveValue('');
+    });
+
     test('the page fits a phone and the description is usable', async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 740 });
       await addAddresses(page, ['100 Main']);
@@ -555,6 +672,24 @@ test('invoice due date follows the date and terms until one is picked', async ({
   await page.locator('#paymentTerms').fill('Net 60');
   await page.locator('#invoiceDate').fill('2027-02-10');
   await expect(due).toHaveValue('2027-04-01');
+});
+
+test('line amounts and types are not cut off on a computer screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (const doc of PAGES) {
+    await page.goto('/' + doc.file);
+    await page.locator('.rate-input').fill('1234.56');
+    const type = page.getByLabel('Type', { exact: true });
+    if (await type.count()) await type.selectOption('Material');
+    const cut = await page.evaluate(() => Array.from(document.querySelectorAll('#itemsBody input[type=number], #itemsBody select')).filter((el) => {
+      const style = getComputedStyle(el);
+      const pen = document.createElement('canvas').getContext('2d');
+      pen.font = style.font;
+      const arrow = el.tagName === 'SELECT' ? 20 : 0; // a number box already leaves its buttons out of clientWidth
+      return pen.measureText(el.value).width + arrow > el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    }).map((el) => el.className || el.tagName));
+    expect(cut, doc.name).toEqual([]);
+  }
 });
 
 test('work order leaves blank checklist tasks off the printout', async ({ page }) => {

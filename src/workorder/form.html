@@ -1,0 +1,152 @@
+    <div class="doc-card" id="workOrder">
+{{logo}}
+
+      <!-- Title + Meta -->
+      <div class="doc-header">
+        <div>
+          <div class="doc-title">WORK ORDER</div>
+          <input type="text" id="companyName" aria-label="Your company name" placeholder="Your Company Name" />
+        </div>
+        <div class="meta-fields">
+          <div class="meta-row">
+            <label for="woNumber">WO #</label>
+            <input type="text" id="woNumber" value="" />
+          </div>
+          <div class="meta-row">
+            <label for="woDate">Date</label>
+            <input type="date" id="woDate" />
+          </div>
+          <div class="meta-row">
+            <label for="scheduledDate">Scheduled</label>
+            <input type="date" id="scheduledDate" />
+          </div>
+          <div class="meta-row">
+            <label for="priority">Priority</label>
+            <select id="priority">
+              <option value="Normal">Normal</option>
+              <option value="Low">Low</option>
+              <option value="High">High</option>
+              <option value="Emergency">Emergency</option>
+            </select>
+          </div>
+          <div class="meta-row">
+            <label for="status">Status</label>
+            <select id="status">
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="On Hold">On Hold</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Client -->
+      <div class="parties">
+        <label class="section-label" for="clientName">Client / Company Name</label>
+        <input type="text" id="clientName" class="field-input" placeholder="Enter client or company name" oninput="syncClientName(this)" />
+      </div>
+
+      <!-- Requested by / Assigned to -->
+      <div class="two-col">
+        <div>
+          <label class="section-label" for="requestedBy">Requested By</label>
+          <input type="text" id="requestedBy" class="field-input" placeholder="Who requested this work?" oninput="syncRequestedBy()" />
+        </div>
+        <div>
+          <label class="section-label" for="assignedTo">Assigned To</label>
+          <input type="text" id="assignedTo" class="field-input" placeholder="Tech / crew name" />
+        </div>
+      </div>
+
+      <!-- Job type -->
+      <div style="margin-bottom:24px;">
+        <label class="section-label" for="jobType">Job Type</label>
+        <select id="jobType" class="field-input" style="max-width:280px;">
+          <option value="">Select type...</option>
+          <option value="Install">Install</option>
+          <option value="Repair">Repair</option>
+          <option value="Maintenance">Maintenance</option>
+          <option value="Inspection">Inspection</option>
+          <option value="Service Call">Service Call</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+{{addresses}}
+
+      <!-- Line Items -->
+      <div class="items-section">
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Qty</th>
+              <th>Rate</th>
+              <th>Amount</th>
+              <th>Type</th>
+              <th style="width:36px;"></th>
+            </tr>
+          </thead>
+          <tbody id="itemsBody"></tbody>
+        </table>
+        <button type="button" class="add-row-btn" onclick="addItem()">+ Add Line Item</button>
+      </div>
+
+      <!-- Checklist -->
+      <div class="checklist-section">
+        <div class="checklist-header">
+          <h3>Checklist</h3>
+          <button type="button" class="btn-add" id="addCheckBtn" onclick="addCheckItem()">+ Add Task</button>
+        </div>
+        <div class="checklist-list" id="checklistList">
+          <div class="addresses-empty">No tasks yet. Add checklist items for the job site.</div>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="notes-section">
+        <label class="section-label" for="notes">Notes / Special Instructions</label>
+        <textarea id="notes" placeholder="Access codes, parking, safety notes, etc."></textarea>
+      </div>
+
+      <!-- Work performed -->
+      <div class="notes-section">
+        <label class="section-label" for="workPerformed">Work Performed</label>
+        <textarea id="workPerformed" placeholder="Describe work completed (fill when closing the WO)..."></textarea>
+      </div>
+
+      <!-- Customer acceptance -->
+      <div class="signature-section">
+        <div class="section-label" style="margin-bottom:14px;">Customer Acceptance</div>
+
+        <div class="sig-fields">
+          <div class="sig-field">
+            <label for="pocName">POC Name</label>
+            <input type="text" id="pocName" placeholder="Point of Contact full name" oninput="updateSignaturePreview()" />
+          </div>
+          <div class="sig-field">
+            <label for="pocTitle">Title</label>
+            <input type="text" id="pocTitle" placeholder="e.g. Facilities Manager" />
+          </div>
+          <div class="sig-field" style="grid-column: 1 / -1;">
+            <label for="authClientName">Client Name</label>
+            <input type="text" id="authClientName" placeholder="Company or individual accepting the work" oninput="syncClientName(this)" />
+          </div>
+        </div>
+
+        <div class="signature-block">
+          <div class="sig-line">
+            <div class="sig-name" id="sigPreview"></div>
+          </div>
+          <div class="sig-date">
+            <input type="date" id="sigDate" aria-label="Signature date" />
+          </div>
+        </div>
+
+        <p class="certification-text">
+          I hereby acknowledge that the work described above has been completed to my satisfaction.
+        </p>
+      </div>
+    </div>

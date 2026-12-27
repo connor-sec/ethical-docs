@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- Built from src/ by build.mjs. Edit the files there, then run: npm run build -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Backs up "nothing leaves your browser": the page itself is not allowed to contact anything. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'" />
+  <title>{{title}}</title>
+  <style>
+{{css}}
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="logo">
+      <div class="logo-icon">{{icon}}</div>
+      <span>{{title}}</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-ghost" onclick="resetDocument()" style="width:auto;padding:8px 12px;">Reset</button>
+    </div>
+  </header>
+
+  <div class="app-container">
+{{form}}
+
+{{sidebar}}
+  </div>
+
+  <!-- Generated multi-page print view (hidden on screen) -->
+  <div id="printContainer"></div>
+
+  <script>
+{{js}}
+  </script>
+</body>
+</html>

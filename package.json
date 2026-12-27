@@ -3,6 +3,8 @@
   "private": true,
   "description": "Offline HTML invoice and work-order generators. The pages have no runtime dependencies; Playwright is for tests only.",
   "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check",
     "test": "playwright test"
   },
   "devDependencies": {
