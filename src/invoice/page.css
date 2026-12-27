@@ -1,0 +1,295 @@
+/* What only the invoice has, or shows differently. */
+:root {
+  --primary: #0d9488;
+  --primary-dark: #0f766e;
+}
+
+.logo-icon {
+  background: linear-gradient(135deg, #14b8a6, #0d9488);
+}
+
+.logo-section {
+  margin-bottom: 24px;
+}
+
+.logo-upload {
+  transition: all 0.2s;
+}
+
+.doc-header {
+  margin-bottom: 28px;
+}
+
+.doc-title {
+  font-size: 2rem;
+}
+
+.meta-fields {
+  min-width: 200px;
+}
+
+.meta-row label {
+  width: 90px;
+}
+
+.parties {
+  margin-bottom: 28px;
+}
+
+.party-block h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.party-block textarea,
+.party-block input {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 14px;
+  background: transparent;
+  font-family: inherit;
+}
+
+.party-block textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.party-block textarea:hover,
+.party-block textarea:focus,
+.party-block input:hover,
+.party-block input:focus {
+  border-color: var(--border);
+  background: white;
+  outline: none;
+}
+
+.addresses-section {
+  margin-bottom: 28px;
+}
+
+.btn-add {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.address-item .remove-btn {
+  background: transparent;
+  border: none;
+  color: var(--danger);
+  cursor: pointer;
+  font-size: 18px;
+  padding: 4px 8px;
+  line-height: 1;
+}
+
+.address-item .remove-btn:hover {
+  background: #fef2f2;
+  border-radius: 4px;
+}
+
+.items-section {
+  margin-bottom: 24px;
+}
+
+.items-table thead th:nth-child(2) {
+  width: 100px;
+}
+
+.items-table thead th:nth-child(3),
+.items-table thead th:nth-child(4) {
+  width: 120px;
+}
+
+.items-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.items-table .amount-cell {
+  text-align: right;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.items-table .remove-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px;
+  opacity: 0.6;
+}
+
+.items-table .remove-btn:hover {
+  color: var(--danger);
+  opacity: 1;
+}
+
+.add-row-btn {
+  transition: all 0.15s;
+}
+
+.add-row-btn:hover {
+  background: #f0fdfa;
+}
+
+.totals-section {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 28px;
+}
+
+.totals-box {
+  width: 280px;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 14px;
+}
+
+.total-row.grand {
+  border-top: 2px solid var(--dark);
+  margin-top: 8px;
+  padding-top: 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.total-row input {
+  width: 80px;
+  text-align: right;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 13px;
+}
+
+.notes-section {
+  margin-top: 20px;
+}
+
+.notes-section h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.notes-section textarea:hover {
+  border-color: var(--primary);
+  outline: none;
+}
+
+.signature-section {
+  margin-top: 32px;
+}
+
+.signature-section h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+
+@media print {
+  .print-header {
+    margin-bottom: 24px;
+  }
+  .print-title {
+    font-size: 26px;
+    letter-spacing: -0.5px;
+  }
+  .print-meta strong {
+    min-width: 90px;
+  }
+  .print-parties {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 20px;
+  }
+  .print-address-box {
+    margin-bottom: 20px;
+  }
+  .print-address-box .print-label {
+    margin-bottom: 2px;
+  }
+  .print-table {
+    margin-bottom: 20px;
+  }
+  .print-table thead th {
+    letter-spacing: 0.3px;
+  }
+  .print-totals {
+    width: 240px;
+    margin-left: auto;
+    margin-bottom: 24px;
+  }
+  .print-total-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 13px;
+  }
+  .print-total-row.grand {
+    border-top: 2px solid #0f172a;
+    margin-top: 6px;
+    padding-top: 8px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .print-notes {
+    margin-bottom: 24px;
+    font-size: 12px;
+    color: #475569;
+    white-space: pre-line;
+  }
+  .print-sig-section {
+    padding-top: 18px;
+    margin-top: 8px;
+  }
+  .print-sig-fields {
+    margin-bottom: 20px;
+  }
+  .print-sig-fields .print-label {
+    margin-bottom: 2px;
+  }
+  .print-signature-lines {
+    margin-bottom: 20px;
+  }
+  .print-sig-line {
+    height: 50px;
+  }
+  .print-sig-name {
+    font-size: 34px;
+    padding-left: 2px;
+  }
+  .print-totals {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .print-notes {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media print {
+  .print-sig-line[data-label="Date"] span {
+    padding-bottom: 2px;
+  }
+}

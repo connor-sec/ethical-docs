@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Built from src/ by build.mjs. Edit the files there, then run: npm run build -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -7,1004 +8,1208 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'" />
   <title>Ethical Invoice</title>
   <style>
-    :root {
-      --primary: #0d9488;
-      --primary-dark: #0f766e;
-      --dark: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --danger: #ef4444;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: var(--bg);
-      color: var(--dark);
-      line-height: 1.5;
-      min-height: 100vh;
-    }
-
-    /* Header */
-    .app-header {
-      background: white;
-      border-bottom: 1px solid var(--border);
-      padding: 12px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.15rem;
-      color: var(--dark);
-    }
-
-    .logo-icon {
-      width: 32px;
-      height: 32px;
-      background: linear-gradient(135deg, #14b8a6, #0d9488);
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      font-size: 16px;
-    }
-
-    .header-actions { display: flex; gap: 10px; align-items: center; }
-
-    /* Layout */
-    .app-container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 24px;
-      display: grid;
-      grid-template-columns: 1fr 280px;
-      gap: 24px;
-      align-items: start;
-    }
-
-    @media (max-width: 900px) {
-      .app-container { grid-template-columns: 1fr; }
-      .sidebar { position: static !important; }
-    }
-
-    /* Invoice Card */
-    .invoice-card {
-      background: var(--card);
-      border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
-      padding: 32px;
-      border: 1px solid var(--border);
-    }
-
-    /* Logo upload */
-    .logo-section { margin-bottom: 24px; }
-
-    .logo-upload {
-      width: 220px;
-      height: 140px;
-      border: 2px dashed var(--border);
-      border-radius: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      color: var(--muted);
-      font-size: 13px;
-      transition: all 0.2s;
-      background: #fafafa;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .logo-upload:hover { border-color: var(--primary); color: var(--primary); }
-    .logo-upload img { max-width: 100%; max-height: 100%; object-fit: contain; }
-    .logo-upload input { display: none; }
-
-    .logo-remove {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      background: var(--danger);
-      color: white;
-      border: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      font-size: 12px;
-      cursor: pointer;
-      display: none;
-    }
-
-    .logo-upload.has-logo .logo-remove { display: block; }
-
-    /* Header row */
-    .invoice-header {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 28px;
-      gap: 20px;
-    }
-
-    .invoice-title {
-      font-size: 2rem;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      color: var(--dark);
-    }
-
-    #companyName {
-      margin-top: 8px;
-      width: 100%;
-      max-width: 280px;
-      border: 1px solid transparent;
-      border-radius: 6px;
-      padding: 6px 8px;
-      font-size: 15px;
-      font-weight: 600;
-      background: transparent;
-      font-family: inherit;
-      color: var(--dark);
-    }
-
-    #companyName:hover,
-    #companyName:focus {
-      border-color: var(--border);
-      background: white;
-      outline: none;
-    }
-
-    .meta-fields {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 200px;
-    }
-
-    .meta-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-    }
-
-    .meta-row label {
-      color: var(--muted);
-      width: 90px;
-      flex-shrink: 0;
-      font-size: 13px;
-    }
-
-    .meta-row input {
-      flex: 1;
-      border: 1px solid transparent;
-      border-radius: 4px;
-      padding: 4px 8px;
-      font-size: 14px;
-      background: transparent;
-    }
-
-    .meta-row input:hover,
-    .meta-row input:focus {
-      border-color: var(--border);
-      background: white;
-      outline: none;
-    }
-
-    /* Bill To */
-    .parties { margin-bottom: 28px; }
-
-    .party-block h3 {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--muted);
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
-
-    .party-block textarea,
-    .party-block input {
-      width: 100%;
-      border: 1px solid transparent;
-      border-radius: 6px;
-      padding: 8px 10px;
-      font-size: 14px;
-      background: transparent;
-      font-family: inherit;
-    }
-
-    .party-block textarea {
-      resize: vertical;
-      min-height: 80px;
-    }
-
-    .party-block textarea:hover,
-    .party-block textarea:focus,
-    .party-block input:hover,
-    .party-block input:focus {
-      border-color: var(--border);
-      background: white;
-      outline: none;
-    }
-
-    /* Service Addresses */
-    .addresses-section {
-      margin-bottom: 28px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    .addresses-header {
-      background: #f1f5f9;
-      padding: 10px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .addresses-header h3 {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--dark);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .btn-add-address {
-      background: var(--primary);
-      color: white;
-      border: none;
-      padding: 5px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .btn-add-address { flex-shrink: 0; white-space: nowrap; }
-    .btn-add-address:hover { background: var(--primary-dark); }
-    .btn-add-address:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .addresses-list {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .address-item {
-      display: grid;
-      grid-template-columns: 120px 1fr auto;
-      gap: 10px;
-      align-items: start;
-      background: #fafafa;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-
-    .address-item input,
-    .address-item textarea {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 6px 8px;
-      font-size: 13px;
-      font-family: inherit;
-    }
-
-    .address-item textarea {
-      min-height: 54px;
-      resize: vertical;
-    }
-
-    .address-item .remove-addr {
-      background: transparent;
-      border: none;
-      color: var(--danger);
-      cursor: pointer;
-      font-size: 18px;
-      padding: 4px 8px;
-      line-height: 1;
-    }
-
-    .address-item .remove-addr:hover {
-      background: #fef2f2;
-      border-radius: 4px;
-    }
-
-    .addresses-empty {
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-      padding: 16px;
-    }
-
-    /* Line Items */
-    .items-section { margin-bottom: 24px; }
-
-    .items-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-    }
-
-    .items-table thead th {
-      background: var(--dark);
-      color: white;
-      text-align: left;
-      padding: 10px 12px;
-      font-weight: 600;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    .items-table thead th:nth-child(2),
-    .items-table thead th:nth-child(3),
-    .items-table thead th:nth-child(4) {
-      text-align: right;
-      width: 100px;
-    }
-
-    .items-table tbody td {
-      padding: 8px 12px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-
-    .items-table tbody tr:hover { background: #f8fafc; }
-
-    .items-table input {
-      width: 100%;
-      border: 1px solid transparent;
-      border-radius: 4px;
-      padding: 6px 8px;
-      font-size: 14px;
-      background: transparent;
-      font-family: inherit;
-    }
-
-    .items-table input:hover,
-    .items-table input:focus {
-      border-color: var(--border);
-      background: white;
-      outline: none;
-    }
-
-    .items-table .qty-input,
-    .items-table .rate-input,
-    .items-table .amount-input { text-align: right; }
-
-    .items-table .amount-cell {
-      text-align: right;
-      font-weight: 500;
-      white-space: nowrap;
-    }
-
-    .items-table .remove-row {
-      background: none;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 16px;
-      padding: 4px;
-      opacity: 0.6;
-    }
-
-    .items-table .remove-row:hover { color: var(--danger); opacity: 1; }
-
-    .add-item-btn {
-      margin-top: 10px;
-      background: transparent;
-      border: 1px dashed var(--border);
-      color: var(--muted);
-      padding: 8px 14px;
-      border-radius: 6px;
-      font-size: 13px;
-      cursor: pointer;
-      width: 100%;
-      transition: all 0.15s;
-    }
-
-    .add-item-btn:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-      background: #f0fdfa;
-    }
-
-    /* Totals */
-    .totals-section {
-      display: flex;
-      justify-content: flex-end;
-      margin-bottom: 28px;
-    }
-
-    .totals-box { width: 280px; }
-
-    .total-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 6px 0;
-      font-size: 14px;
-    }
-
-    .total-row.grand {
-      border-top: 2px solid var(--dark);
-      margin-top: 8px;
-      padding-top: 12px;
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .total-row input {
-      width: 80px;
-      text-align: right;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 3px 6px;
-      font-size: 13px;
-    }
-
-    /* Notes */
-    .notes-section { margin-top: 20px; }
-
-    .notes-section h3 {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-
-    .notes-section textarea {
-      width: 100%;
-      min-height: 70px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 10px;
-      font-size: 13px;
-      resize: vertical;
-      background: white;
-      font-family: inherit;
-      color: var(--dark);
-    }
-
-    .notes-section textarea:hover,
-    .notes-section textarea:focus {
-      border-color: var(--primary);
-      outline: none;
-    }
-
-    /* Client Authorization / Signature */
-    .signature-section {
-      margin-top: 32px;
-      padding-top: 24px;
-      border-top: 1px solid var(--border);
-    }
-
-    .signature-section h3 {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--muted);
-      margin-bottom: 14px;
-      font-weight: 600;
-    }
-
-    .sig-fields {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px 24px;
-      margin-bottom: 20px;
-    }
-
-    @media (max-width: 600px) {
-      .sig-fields { grid-template-columns: 1fr; }
-    }
-
-    .sig-field label {
-      display: block;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--muted);
-      margin-bottom: 4px;
-      font-weight: 600;
-    }
-
-    .sig-field input {
-      width: 100%;
-      border: 1px solid transparent;
-      border-bottom: 1px solid var(--border);
-      border-radius: 0;
-      padding: 6px 0;
-      font-size: 14px;
-      background: transparent;
-      font-family: inherit;
-    }
-
-    .sig-field input:hover,
-    .sig-field input:focus {
-      border-bottom-color: var(--primary);
-      outline: none;
-    }
-
-    .signature-block {
-      display: grid;
-      grid-template-columns: 1fr 160px;
-      gap: 24px;
-      margin-top: 8px;
-      margin-bottom: 18px;
-    }
-
-    .sig-line {
-      border-bottom: 1px solid #334155;
-      height: 56px;
-      position: relative;
-      display: flex;
-      align-items: flex-end;
-      padding-bottom: 2px;
-    }
-
-    .sig-line::after {
-      content: "Signature";
-      position: absolute;
-      bottom: -20px;
-      left: 0;
-      font-size: 11px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    .sig-name {
-      font-family: "Segoe Script", "Brush Script MT", "Apple Chancery", "Snell Roundhand", cursive;
-      font-size: 36px;
-      font-weight: 700;
-      color: #0f172a;
-      line-height: 1;
-      padding-left: 4px;
-      min-height: 40px;
-      width: 100%;
-    }
-
-    .sig-date {
-      border-bottom: 1px solid #334155;
-      height: 56px;
-      position: relative;
-      display: flex;
-      align-items: flex-end;
-      padding-bottom: 2px;
-    }
-
-    .sig-date::after {
-      content: "Date";
-      position: absolute;
-      bottom: -20px;
-      left: 0;
-      font-size: 11px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    .sig-date input {
-      width: 100%;
-      border: none;
-      background: transparent;
-      font-size: 14px;
-      font-family: inherit;
-      padding: 0;
-      color: var(--dark);
-    }
-
-    .sig-date input:focus {
-      outline: none;
-    }
-
-    .certification-text {
-      font-size: 12.5px;
-      color: #475569;
-      line-height: 1.55;
-      max-width: 520px;
-      margin-top: 28px;
-      font-style: italic;
-    }
-
-    /* Sidebar */
-    .sidebar { position: sticky; top: 80px; }
-
-    .sidebar-card {
-      background: white;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      padding: 20px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-    }
-
-    .btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
-      transition: all 0.15s;
-    }
-
-    .btn-primary { background: var(--primary); color: white; }
-    .btn-primary:hover { background: var(--primary-dark); }
-
-    .btn-secondary {
-      background: white;
-      color: var(--dark);
-      border: 1px solid var(--border);
-      margin-top: 10px;
-    }
-
-    .btn-secondary:hover { background: #f8fafc; }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      margin-top: 8px;
-      font-weight: 500;
-    }
-
-    .btn-ghost:hover { color: var(--dark); }
-
-    .sidebar-divider {
-      height: 1px;
-      background: var(--border);
-      margin: 16px 0;
-    }
-
-    .settings-group { margin-bottom: 14px; }
-
-    .settings-group label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    .settings-group select,
-    .settings-group input {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 14px;
-      background: white;
-    }
-
-    .settings-group select:focus,
-    .settings-group input:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
-
-    /* Multi-page print container (hidden on screen) */
-    /* Phones: stack each line item instead of squeezing five columns */
-    .app-container > * { min-width: 0; }
-
-    @media (max-width: 600px) {
-      .app-header { padding: 10px 14px; }
-      .app-container { padding: 12px; gap: 16px; }
-      .invoice-card { padding: 16px; }
-      .invoice-header { flex-direction: column; gap: 14px; }
-      .meta-fields { min-width: 0; }
-      .meta-row input, .meta-row select { min-width: 0; }
-
-      .items-table, .items-table tbody { display: block; }
-      .items-table thead { display: none; }
-      .items-table tbody tr {
-        display: grid;
-        grid-template-columns: 1fr 1fr 1fr 36px;
-        gap: 8px;
-        align-items: end;
-        padding: 12px;
-        margin-bottom: 10px;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-      }
-      .items-table tbody td { display: block; padding: 0; border: 0; min-width: 0; }
-      .items-table tbody td:first-child { grid-column: 1 / -1; }
-      .items-table tbody td[data-label]::before {
-        content: attr(data-label);
-        display: block;
-        margin-bottom: 2px;
-        font-size: 11px;
-        font-weight: 600;
-        color: var(--muted);
-        text-align: left;
-      }
-      .items-table input, .items-table select { border-color: var(--border); background: white; }
-      .address-item { grid-template-columns: 1fr auto; }
-      .address-item textarea { grid-column: 1 / -1; grid-row: 2; }
-
-      .totals-box { width: 100%; }
-      .signature-block { grid-template-columns: 1fr; gap: 30px; }
-
-      /* iPhones zoom the page when a focused field is under 16px */
-      .app-container input, .app-container select, .app-container textarea { font-size: 16px; }
-    }
-
-    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-
-    #printContainer { display: none; }
-
-    @page {
-      margin: 0.5in;
-      size: letter;
-    }
-
-    @media print {
-      body {
-        background: white !important;
-        margin: 0;
-        padding: 0;
-      }
-
-      .app-header,
-      .app-container,
-      .sidebar,
-      .no-print {
-        display: none !important;
-      }
-
-      #printContainer { display: block !important; }
-
-      .invoice-page {
-        width: 100%;
-        max-width: 800px;
-        margin: 0 auto;
-        padding: 16px 28px;
-        page-break-after: always;
-        page-break-inside: avoid;
-        break-after: page;
-        break-inside: avoid;
-        box-sizing: border-box;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-        color: #0f172a;
-        font-size: 13px;
-        line-height: 1.4;
-      }
-
-      .invoice-page:last-child {
-        page-break-after: auto;
-        break-after: auto;
-      }
-
-      .print-logo {
-        max-height: 110px;
-        max-width: 240px;
-        margin-bottom: 16px;
-      }
-
-      .print-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 24px;
-      }
-
-      .print-title {
-        font-size: 26px;
-        font-weight: 800;
-        letter-spacing: -0.5px;
-        margin: 0;
-      }
-
-      .print-meta { text-align: right; font-size: 12.5px; }
-      .print-meta div { margin-bottom: 3px; }
-      .print-meta strong {
-        display: inline-block;
-        min-width: 90px;
-        color: #64748b;
-        font-weight: 500;
-      }
-
-      .print-parties {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 24px;
-        margin-bottom: 20px;
-      }
-
-      .print-label {
-        font-size: 10px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: #64748b;
-        font-weight: 600;
-        margin-bottom: 4px;
-      }
-
-      .print-value {
-        white-space: pre-line;
-        font-size: 13px;
-      }
-
-      .print-address-box {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 6px;
-        padding: 10px 14px;
-        margin-bottom: 20px;
-      }
-
-      .print-address-box .print-label { margin-bottom: 2px; }
-
-      .print-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-bottom: 20px;
-        font-size: 12.5px;
-      }
-
-      .print-table thead th {
-        background: #0f172a !important;
-        color: white !important;
-        text-align: left;
-        padding: 8px 10px;
-        font-weight: 600;
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.3px;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-
-      .print-table thead th:nth-child(2),
-      .print-table thead th:nth-child(3),
-      .print-table thead th:nth-child(4) { text-align: right; }
-
-      .print-table tbody td {
-        padding: 7px 10px;
-        border-bottom: 1px solid #e2e8f0;
-      }
-
-      .print-table tbody td:nth-child(2),
-      .print-table tbody td:nth-child(3),
-      .print-table tbody td:nth-child(4) { text-align: right; }
-
-      .print-totals {
-        width: 240px;
-        margin-left: auto;
-        margin-bottom: 24px;
-      }
-
-      .print-total-row {
-        display: flex;
-        justify-content: space-between;
-        padding: 4px 0;
-        font-size: 13px;
-      }
-
-      .print-total-row.grand {
-        border-top: 2px solid #0f172a;
-        margin-top: 6px;
-        padding-top: 8px;
-        font-weight: 700;
-        font-size: 15px;
-      }
-
-      .print-notes {
-        margin-bottom: 24px;
-        font-size: 12px;
-        color: #475569;
-        white-space: pre-line;
-      }
-
-      .print-sig-section {
-        border-top: 1px solid #e2e8f0;
-        padding-top: 18px;
-        margin-top: 8px;
-      }
-
-      .print-sig-fields {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px 24px;
-        margin-bottom: 20px;
-        font-size: 13px;
-      }
-
-      .print-sig-fields .print-label { margin-bottom: 2px; }
-
-      .print-signature-lines {
-        display: grid;
-        grid-template-columns: 1fr 140px;
-        gap: 24px;
-        margin-bottom: 20px;
-      }
-
-      .print-sig-line {
-        border-bottom: 1px solid #334155;
-        height: 50px;
-        position: relative;
-        display: flex;
-        align-items: flex-end;
-        padding-bottom: 2px;
-        font-size: 14px;
-      }
-
-      .print-sig-line::after {
-        content: attr(data-label);
-        position: absolute;
-        bottom: -16px;
-        left: 0;
-        font-size: 10px;
-        color: #64748b;
-        text-transform: uppercase;
-        letter-spacing: 0.3px;
-      }
-
-      .print-sig-name {
-        font-family: "Segoe Script", "Brush Script MT", "Apple Chancery", "Snell Roundhand", cursive;
-        font-size: 34px;
-        font-weight: 700;
-        color: #0f172a;
-        line-height: 1;
-        padding-left: 2px;
-      }
-
-      /* Keep one line, the totals and the signature from being cut across two sheets */
-      .print-table tbody tr,
-      .print-totals,
-      .print-check-item,
-      .print-sig-section { page-break-inside: avoid; break-inside: avoid; }
-
-      .print-table tbody td:first-child,
-      .print-value,
-      .print-notes,
-      .print-check-item { overflow-wrap: anywhere; }
-
-      .print-table .print-qty,
-      .print-table .print-rate,
-      .print-table .print-amount { white-space: nowrap; }
-
-      .print-cert {
-        font-size: 11.5px;
-        color: #475569;
-        font-style: italic;
-        line-height: 1.5;
-        max-width: 480px;
-      }
-    }
-
-    .hidden { display: none !important; }
+/* Look of both pages. Colors and spacing that differ are in each page.css. */
+:root {
+  --dark: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --danger: #ef4444;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--dark);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* Header */
+.app-header {
+  background: white;
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--dark);
+}
+
+.logo-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 16px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Layout */
+.app-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .app-container {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: static !important;
+  }
+}
+
+.doc-card {
+  background: var(--card);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+  padding: 32px;
+  border: 1px solid var(--border);
+}
+
+.logo-upload {
+  width: 220px;
+  height: 140px;
+  border: 2px dashed var(--border);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+  background: #fafafa;
+  overflow: hidden;
+  position: relative;
+}
+
+.logo-upload:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.logo-upload img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.logo-upload input {
+  display: none;
+}
+
+.logo-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: var(--danger);
+  color: white;
+  border: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 12px;
+  cursor: pointer;
+  display: none;
+}
+
+.logo-upload.has-logo .logo-remove {
+  display: block;
+}
+
+/* Title and details */
+.doc-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.doc-title {
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--dark);
+}
+
+#companyName {
+  margin-top: 8px;
+  width: 100%;
+  max-width: 280px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 15px;
+  font-weight: 600;
+  background: transparent;
+  font-family: inherit;
+  color: var(--dark);
+}
+
+#companyName:hover,
+#companyName:focus {
+  border-color: var(--border);
+  background: white;
+  outline: none;
+}
+
+.meta-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.meta-row label {
+  color: var(--muted);
+  flex-shrink: 0;
+  font-size: 13px;
+}
+
+.meta-row input {
+  flex: 1;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 14px;
+  background: transparent;
+}
+
+.meta-row input:hover,
+.meta-row input:focus {
+  border-color: var(--border);
+  background: white;
+  outline: none;
+}
+
+/* Service addresses */
+.addresses-section {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.addresses-header {
+  background: #f1f5f9;
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.addresses-header h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dark);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.btn-add {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-add {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.btn-add:hover {
+  background: var(--primary-dark);
+}
+
+.btn-add:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.addresses-list {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.address-item {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: 10px;
+  align-items: start;
+  background: #fafafa;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.address-item input,
+.address-item textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 6px 8px;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.address-item textarea {
+  min-height: 54px;
+  resize: vertical;
+}
+
+.addresses-empty {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 16px;
+}
+
+/* Line items */
+.items-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.items-table thead th {
+  background: var(--dark);
+  color: white;
+  text-align: left;
+  padding: 10px 12px;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.items-table thead th:nth-child(2),
+.items-table thead th:nth-child(3),
+.items-table thead th:nth-child(4) {
+  text-align: right;
+}
+
+.items-table tbody td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.items-table input {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 14px;
+  background: transparent;
+  font-family: inherit;
+}
+
+.items-table input:hover,
+.items-table input:focus {
+  border-color: var(--border);
+  background: white;
+  outline: none;
+}
+
+.items-table .qty-input,
+.items-table .rate-input,
+.items-table .amount-input {
+  text-align: right;
+}
+
+.add-row-btn {
+  margin-top: 10px;
+  background: transparent;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.add-row-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.notes-section textarea {
+  width: 100%;
+  min-height: 70px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+  resize: vertical;
+  background: white;
+  font-family: inherit;
+  color: var(--dark);
+}
+
+.notes-section textarea:focus {
+  border-color: var(--primary);
+  outline: none;
+}
+
+/* Signature */
+.signature-section {
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.sig-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 600px) {
+  .sig-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sig-field label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.sig-field input {
+  width: 100%;
+  border: 1px solid transparent;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding: 6px 0;
+  font-size: 14px;
+  background: transparent;
+  font-family: inherit;
+}
+
+.sig-field input:hover,
+.sig-field input:focus {
+  border-bottom-color: var(--primary);
+  outline: none;
+}
+
+.signature-block {
+  display: grid;
+  grid-template-columns: 1fr 160px;
+  gap: 24px;
+  margin-top: 8px;
+  margin-bottom: 18px;
+}
+
+.sig-line {
+  border-bottom: 1px solid #334155;
+  height: 56px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 2px;
+}
+
+.sig-line::after {
+  content: "Signature";
+  position: absolute;
+  bottom: -20px;
+  left: 0;
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.sig-name {
+  font-family: "Segoe Script", "Brush Script MT", "Apple Chancery", "Snell Roundhand", cursive;
+  font-size: 36px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1;
+  padding-left: 4px;
+  min-height: 40px;
+  width: 100%;
+}
+
+.sig-date {
+  border-bottom: 1px solid #334155;
+  height: 56px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 2px;
+}
+
+.sig-date::after {
+  content: "Date";
+  position: absolute;
+  bottom: -20px;
+  left: 0;
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.sig-date input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  font-family: inherit;
+  padding: 0;
+  color: var(--dark);
+}
+
+.sig-date input:focus {
+  outline: none;
+}
+
+.certification-text {
+  font-size: 12.5px;
+  color: #475569;
+  line-height: 1.55;
+  max-width: 520px;
+  margin-top: 28px;
+  font-style: italic;
+}
+
+.sidebar {
+  position: sticky;
+  top: 80px;
+}
+
+/* Sidebar */
+.sidebar-card {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--primary-dark);
+}
+
+.btn-secondary {
+  background: white;
+  color: var(--dark);
+  border: 1px solid var(--border);
+  margin-top: 10px;
+}
+
+.btn-secondary:hover {
+  background: #f8fafc;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  margin-top: 8px;
+  font-weight: 500;
+}
+
+.btn-ghost:hover {
+  color: var(--dark);
+}
+
+.file-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.file-buttons .btn {
+  padding: 10px 8px;
+  font-size: 13px;
+}
+
+.field-note {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+  line-height: 1.35;
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 16px 0;
+}
+
+.settings-group {
+  margin-bottom: 14px;
+}
+
+.settings-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.settings-group select,
+.settings-group input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+  background: white;
+}
+
+.settings-group select:focus,
+.settings-group input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* What only the invoice has, or shows differently. */
+:root {
+  --primary: #0d9488;
+  --primary-dark: #0f766e;
+}
+
+.logo-icon {
+  background: linear-gradient(135deg, #14b8a6, #0d9488);
+}
+
+.logo-section {
+  margin-bottom: 24px;
+}
+
+.logo-upload {
+  transition: all 0.2s;
+}
+
+.doc-header {
+  margin-bottom: 28px;
+}
+
+.doc-title {
+  font-size: 2rem;
+}
+
+.meta-fields {
+  min-width: 200px;
+}
+
+.meta-row label {
+  width: 90px;
+}
+
+.parties {
+  margin-bottom: 28px;
+}
+
+.party-block h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.party-block textarea,
+.party-block input {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 14px;
+  background: transparent;
+  font-family: inherit;
+}
+
+.party-block textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.party-block textarea:hover,
+.party-block textarea:focus,
+.party-block input:hover,
+.party-block input:focus {
+  border-color: var(--border);
+  background: white;
+  outline: none;
+}
+
+.addresses-section {
+  margin-bottom: 28px;
+}
+
+.btn-add {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.address-item .remove-btn {
+  background: transparent;
+  border: none;
+  color: var(--danger);
+  cursor: pointer;
+  font-size: 18px;
+  padding: 4px 8px;
+  line-height: 1;
+}
+
+.address-item .remove-btn:hover {
+  background: #fef2f2;
+  border-radius: 4px;
+}
+
+.items-section {
+  margin-bottom: 24px;
+}
+
+.items-table thead th:nth-child(2) {
+  width: 100px;
+}
+
+.items-table thead th:nth-child(3),
+.items-table thead th:nth-child(4) {
+  width: 120px;
+}
+
+.items-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.items-table .amount-cell {
+  text-align: right;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.items-table .remove-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px;
+  opacity: 0.6;
+}
+
+.items-table .remove-btn:hover {
+  color: var(--danger);
+  opacity: 1;
+}
+
+.add-row-btn {
+  transition: all 0.15s;
+}
+
+.add-row-btn:hover {
+  background: #f0fdfa;
+}
+
+.totals-section {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 28px;
+}
+
+.totals-box {
+  width: 280px;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 14px;
+}
+
+.total-row.grand {
+  border-top: 2px solid var(--dark);
+  margin-top: 8px;
+  padding-top: 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.total-row input {
+  width: 80px;
+  text-align: right;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 13px;
+}
+
+.notes-section {
+  margin-top: 20px;
+}
+
+.notes-section h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.notes-section textarea:hover {
+  border-color: var(--primary);
+  outline: none;
+}
+
+.signature-section {
+  margin-top: 32px;
+}
+
+.signature-section h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+
+@media print {
+  .print-header {
+    margin-bottom: 24px;
+  }
+  .print-title {
+    font-size: 26px;
+    letter-spacing: -0.5px;
+  }
+  .print-meta strong {
+    min-width: 90px;
+  }
+  .print-parties {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 20px;
+  }
+  .print-address-box {
+    margin-bottom: 20px;
+  }
+  .print-address-box .print-label {
+    margin-bottom: 2px;
+  }
+  .print-table {
+    margin-bottom: 20px;
+  }
+  .print-table thead th {
+    letter-spacing: 0.3px;
+  }
+  .print-totals {
+    width: 240px;
+    margin-left: auto;
+    margin-bottom: 24px;
+  }
+  .print-total-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 13px;
+  }
+  .print-total-row.grand {
+    border-top: 2px solid #0f172a;
+    margin-top: 6px;
+    padding-top: 8px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .print-notes {
+    margin-bottom: 24px;
+    font-size: 12px;
+    color: #475569;
+    white-space: pre-line;
+  }
+  .print-sig-section {
+    padding-top: 18px;
+    margin-top: 8px;
+  }
+  .print-sig-fields {
+    margin-bottom: 20px;
+  }
+  .print-sig-fields .print-label {
+    margin-bottom: 2px;
+  }
+  .print-signature-lines {
+    margin-bottom: 20px;
+  }
+  .print-sig-line {
+    height: 50px;
+  }
+  .print-sig-name {
+    font-size: 34px;
+    padding-left: 2px;
+  }
+  .print-totals {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .print-notes {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media print {
+  .print-sig-line[data-label="Date"] span {
+    padding-bottom: 2px;
+  }
+}
+
+/* Comes after each page.css, so these win on phones and on paper. */
+.app-container > * {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .app-header {
+    padding: 10px 14px;
+  }
+  .app-container {
+    padding: 12px;
+    gap: 16px;
+  }
+  .doc-card {
+    padding: 16px;
+  }
+  .doc-header {
+    flex-direction: column;
+    gap: 14px;
+  }
+  .meta-fields,
+  .meta-row input,
+  .meta-row select {
+    min-width: 0;
+  }
+  /* Phones: stack each line item instead of squeezing the columns */
+  .items-table,
+  .items-table tbody {
+    display: block;
+  }
+  .items-table thead {
+    display: none;
+  }
+  .items-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 36px;
+    gap: 8px;
+    align-items: end;
+    padding: 12px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .items-table tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .items-table tbody td:first-child {
+    grid-column: 1 / -1;
+  }
+  .items-table tbody td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: left;
+  }
+  .items-table input,
+  .items-table select {
+    border-color: var(--border);
+    background: white;
+  }
+  .address-item {
+    grid-template-columns: 1fr auto;
+  }
+  .address-item textarea {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .totals-box {
+    width: 100%;
+  }
+  .signature-block {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  /* iPhones zoom the page when a focused field is under 16px */
+  .app-container input,
+  .app-container select,
+  .app-container textarea {
+    font-size: 16px;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+#printContainer {
+  display: none;
+}
+
+@page {
+  margin: 0.5in;
+  size: letter;
+}
+
+@media print {
+  body {
+    background: white !important;
+    margin: 0;
+    padding: 0;
+  }
+  .app-header,
+  .app-container,
+  .sidebar,
+  .no-print {
+    display: none !important;
+  }
+  #printContainer {
+    display: block !important;
+  }
+  .doc-page {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 16px 28px;
+    page-break-after: always;
+    page-break-inside: avoid;
+    break-after: page;
+    break-inside: avoid;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    color: #0f172a;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .doc-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  .print-logo {
+    max-height: 110px;
+    max-width: 240px;
+    margin-bottom: 16px;
+  }
+  .print-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .print-title {
+    font-weight: 800;
+    margin: 0;
+  }
+  .print-meta {
+    text-align: right;
+    font-size: 12.5px;
+  }
+  .print-meta div {
+    margin-bottom: 3px;
+  }
+  .print-meta strong {
+    display: inline-block;
+    color: #64748b;
+    font-weight: 500;
+  }
+  .print-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .print-value {
+    white-space: pre-line;
+    font-size: 13px;
+  }
+  .print-address-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 14px;
+  }
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .print-table thead th {
+    background: #0f172a !important;
+    color: white !important;
+    text-align: left;
+    padding: 8px 10px;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-table thead th:nth-child(2),
+  .print-table thead th:nth-child(3),
+  .print-table thead th:nth-child(4) {
+    text-align: right;
+  }
+  .print-table tbody td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .print-table tbody td:nth-child(2),
+  .print-table tbody td:nth-child(3),
+  .print-table tbody td:nth-child(4) {
+    text-align: right;
+  }
+  .print-sig-section {
+    border-top: 1px solid #e2e8f0;
+  }
+  .print-sig-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 24px;
+    font-size: 13px;
+  }
+  .print-signature-lines {
+    display: grid;
+    grid-template-columns: 1fr 140px;
+    gap: 24px;
+  }
+  .print-sig-line {
+    border-bottom: 1px solid #334155;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 2px;
+    font-size: 14px;
+  }
+  .print-sig-line::after {
+    content: attr(data-label);
+    position: absolute;
+    bottom: -16px;
+    left: 0;
+    font-size: 10px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .print-sig-name {
+    font-family: "Segoe Script", "Brush Script MT", "Apple Chancery", "Snell Roundhand", cursive;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1;
+  }
+  /* Keep one line and the signature from being cut across two sheets */
+  .print-table tbody tr,
+  .print-sig-section {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .print-table tbody td:first-child,
+  .print-value {
+    overflow-wrap: anywhere;
+  }
+  .print-table .print-qty,
+  .print-table .print-rate,
+  .print-table .print-amount {
+    white-space: nowrap;
+  }
+  .print-cert {
+    font-size: 11.5px;
+    color: #475569;
+    font-style: italic;
+    line-height: 1.5;
+    max-width: 480px;
+  }
+}
   </style>
 </head>
 <body>
@@ -1014,13 +1219,12 @@
       <span>Ethical Invoice</span>
     </div>
     <div class="header-actions">
-      <button type="button" class="btn btn-ghost" onclick="resetInvoice()" style="width:auto;padding:8px 12px;">Reset</button>
+      <button type="button" class="btn btn-ghost" onclick="resetDocument()" style="width:auto;padding:8px 12px;">Reset</button>
     </div>
   </header>
 
   <div class="app-container">
-    <!-- Main Invoice -->
-    <div class="invoice-card" id="invoice">
+    <div class="doc-card" id="invoice">
       <!-- Logo -->
       <div class="logo-section">
         <div class="logo-upload" id="logoUpload" role="button" tabindex="0" aria-label="Choose a logo" onclick="document.getElementById('logoInput').click()" onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); this.click(); }">
@@ -1032,9 +1236,9 @@
       </div>
 
       <!-- Title + Meta -->
-      <div class="invoice-header">
+      <div class="doc-header">
         <div>
-          <div class="invoice-title">INVOICE</div>
+          <div class="doc-title">INVOICE</div>
           <input type="text" id="companyName" aria-label="Your company name" placeholder="Your Company Name" />
         </div>
         <div class="meta-fields">
@@ -1065,16 +1269,14 @@
         </div>
       </div>
 
-      <!-- Service Addresses (1–10) -->
+      <!-- Service Addresses -->
       <div class="addresses-section">
         <div class="addresses-header">
           <h3>Service Addresses / Locations</h3>
-          <button type="button" class="btn-add-address" id="addAddressBtn">+ Add Address</button>
+          <button type="button" class="btn-add" id="addAddressBtn">+ Add Address</button>
         </div>
         <div class="addresses-list" id="addressesList">
-          <div class="addresses-empty" id="addressesEmpty">
-            No service addresses yet. Click “+ Add Address” to add up to 10 locations.
-          </div>
+          <div class="addresses-empty">No service addresses yet. Click “+ Add Address” to add up to 10 locations.</div>
         </div>
       </div>
 
@@ -1092,7 +1294,7 @@
           </thead>
           <tbody id="itemsBody"></tbody>
         </table>
-        <button type="button" class="add-item-btn" onclick="addItem()">+ Add Line Item</button>
+        <button type="button" class="add-row-btn" onclick="addItem()">+ Add Line Item</button>
       </div>
 
       <!-- Totals -->
@@ -1164,24 +1366,31 @@
     <!-- Sidebar -->
     <aside class="sidebar">
       <div class="sidebar-card">
-        <button type="button" class="btn btn-primary" onclick="downloadPDF()">
-          ↓ Print / Save as PDF
-        </button>
+        <button type="button" class="btn btn-primary" onclick="downloadPDF()">↓ Print / Save as PDF</button>
         <p style="font-size:11px;color:var(--muted);margin:6px 0 0 0;line-height:1.35;text-align:center;">
           1 page per address only (max 10)
         </p>
-        <button type="button" class="btn btn-secondary" onclick="saveDraft()">
-          💾 Save Draft
-        </button>
-        <button type="button" class="btn btn-ghost" onclick="loadDraft()">
-          Load Last Draft
-        </button>
+        <button type="button" class="btn btn-secondary" onclick="saveDraft()">💾 Save Draft</button>
+        <button type="button" class="btn btn-ghost" onclick="loadDraft()">Load Last Draft</button>
+        <div class="file-buttons">
+          <button type="button" class="btn btn-secondary" onclick="exportDraft()">Export Draft</button>
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('draftFile').click()">Import Draft</button>
+        </div>
+        <input type="file" id="draftFile" class="hidden" aria-label="Draft file to import" accept=".json,application/json" onchange="importDraft(event)" />
+
+        <div class="sidebar-divider"></div>
+
+        <div class="settings-group">
+          <label for="engagementRef">Engagement Reference</label>
+          <input type="text" id="engagementRef" autocomplete="off" placeholder="e.g. contract or SOW number" aria-describedby="engagementNote" />
+          <p id="engagementNote" class="field-note">Optional. Ties this document to the authorized job. Saved in drafts and exports, never printed.</p>
+        </div>
 
         <div class="sidebar-divider"></div>
 
         <div class="settings-group">
           <label for="currency">Currency</label>
-          <select id="currency" onchange="recalculate()">
+          <select id="currency" onchange="DOC.changed()">
             <option value="USD">USD ($)</option>
             <option value="EUR">EUR (€)</option>
             <option value="GBP">GBP (£)</option>
@@ -1226,934 +1435,907 @@
   <div id="printContainer"></div>
 
   <script>
-    // State
-    let addresses = [];
-    let items = [];
-    const MAX_ADDRESSES = 10;
+/* What only the invoice does. */
 
-    const currencySymbols = {
-      USD: '$', EUR: '€', GBP: '£', CAD: 'C$', AUD: 'A$', INR: '₹'
-    };
+const DOC = {
+  noun: 'invoice',
+  draftKey: 'localInvoiceDraft',
+  numberField: 'invoiceNumber',
+  clientField: 'billTo',
+  signedClientField: 'clientName',
+  dateFields: ['invoiceDate', 'sigDate'],
+  fields: ['invoiceNumber', 'invoiceDate', 'dueDate', 'paymentTerms', 'companyName', 'billTo', 'notes', 'taxRate',
+    'discount', 'currency', 'pocName', 'pocTitle', 'clientName', 'sigDate', 'sigFont', 'sigSize',
+    'engagementRef'],
+  newItem: { description: '', qty: 1, rate: 0, amount: 0 },
+  itemPlaceholder: 'Description of item/service...',
 
-    // Data-URL logo only. Reading img.src after a cleared attribute can be the page URL.
-    let logoDataUrl = '';
-    const MAX_LOGO_CHARS = 900000;
+  blankNumber() { return '1'; },
+  start() {
+    dueDateChosen = false;
+    followDueDate();
+  },
+  changed() { recalculate(); },
+  collect() { return {}; },
+  fill() { dueDateChosen = field('dueDate').value !== expectedDueDate(); },
 
-    function localISODate(date) {
-      const d = date || new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return y + '-' + m + '-' + day;
-    }
+  print(data, number, address) {
+    const totals = computeTotals(data.items, data.taxRate, data.discount);
+    const money = value => (currencySymbols[data.currency] || '$') + groupDigits(value, data.currency);
+    return `
+      <div class="print-header">
+        <div>
+          <h1 class="print-title">INVOICE</h1>
+          ${data.companyName ? `<div style="font-size:15px;font-weight:600;margin-top:4px;">${escapeHtml(data.companyName)}</div>` : ''}
+        </div>
+        <div class="print-meta">
+          <div><strong>Invoice #</strong> <span class="print-doc-number">${escapeHtml(number)}</span></div>
+          <div><strong>Date</strong> ${escapeHtml(data.invoiceDate)}</div>
+          <div><strong>Due Date</strong> ${escapeHtml(data.dueDate)}</div>
+          ${data.paymentTerms ? `<div><strong>Terms</strong> ${escapeHtml(data.paymentTerms)}</div>` : ''}
+        </div>
+      </div>
 
-    function addLocalDays(date, days) {
-      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-      d.setDate(d.getDate() + days);
-      return d;
-    }
+      <div class="print-parties">
+        <div>
+          <div class="print-label">Client / Company Name</div>
+          <div class="print-value">${escapeHtml(data.billTo) || '—'}</div>
+        </div>
+      </div>
 
-    // Round half a cent up. Multiplying by 100 in binary can land just under the half
-    // (910.985 becomes 91098.49999999999), so drop that noise before rounding.
-    function roundMoney(n) {
-      const x = Number(n);
-      if (!isFinite(x)) return 0;
-      return Math.round(Number((x * 100).toPrecision(15))) / 100;
-    }
+      ${address}
+      ${printItems(data, 'Item / Description')}
 
-    function clampNonNegative(value) {
-      const x = parseFloat(value);
-      if (!isFinite(x) || x < 0) return 0;
-      return x;
-    }
+      <div class="print-totals">
+        <div class="print-total-row"><span>Subtotal</span><span class="print-subtotal">${money(totals.subtotal)}</span></div>
+        <div class="print-total-row"><span>Tax (${totals.taxRate}%)</span><span>${money(totals.taxAmount)}</span></div>
+        ${totals.discount > 0 ? `<div class="print-total-row"><span>Discount</span><span>-${money(totals.discount)}</span></div>` : ''}
+        <div class="print-total-row grand"><span>Total Due</span><span class="print-grand">${money(totals.grand)}</span></div>
+      </div>
 
-    // Line total the user sees. Prefer the stored amount so a typed 100
-    // does not become 99.99 after the rate is shown rounded to cents.
-    function lineAmount(item) {
-      if (!item) return 0;
-      const qty = Number(item.qty) || 0;
-      if (qty === 0) return 0;
-      if (item.amount != null && item.amount !== '' && isFinite(Number(item.amount))) {
-        return roundMoney(item.amount);
+      ${data.notes ? `<div class="print-notes"><div class="print-label">Notes</div>${escapeHtml(data.notes)}</div>` : ''}
+      ${printSignature(data, 'Client Authorization',
+        'I hereby certify that the information contained herein is true, accurate, and complete to the best of my knowledge and belief.')}`;
+  }
+};
+
+// The due date follows the invoice date and "Net N" terms until someone picks a due date by hand.
+let dueDateChosen = false;
+
+// Days allowed by the payment terms, 30 when blank (the field's hint), null when it is some other wording.
+function termDays(terms) {
+  const value = String(terms || '').trim();
+  if (value === '') return 30;
+  if (/\b(receipt|immediate(ly)?)\b/i.test(value)) return 0;
+  const net = value.match(/\bnet[\s-]*(\d{1,3})\b/i);
+  return net ? parseInt(net[1], 10) : null;
+}
+
+function expectedDueDate() {
+  const parts = document.getElementById('invoiceDate').value.split('-').map(Number);
+  const days = termDays(document.getElementById('paymentTerms').value);
+  if (parts.length !== 3 || !parts[0] || days === null) return '';
+  return localISODate(addLocalDays(new Date(parts[0], parts[1] - 1, parts[2]), days));
+}
+
+function followDueDate() {
+  const due = expectedDueDate();
+  if (!dueDateChosen && due) document.getElementById('dueDate').value = due;
+}
+
+function recalculate() {
+  ['taxRate', 'discount'].forEach(function(id) {
+    const el = document.getElementById(id);
+    if (Number(el.value) < 0) el.value = '0';
+  });
+  const totals = computeTotals(
+    items,
+    document.getElementById('taxRate').value,
+    document.getElementById('discount').value
+  );
+  document.getElementById('subtotal').textContent = formatMoney(totals.subtotal);
+  document.getElementById('taxAmount').textContent = formatMoney(totals.taxAmount);
+  document.getElementById('grandTotal').textContent = formatMoney(totals.grand);
+}
+
+function formatMoney(num, currency) {
+  const cur = currency || document.getElementById('currency').value;
+  const sym = currencySymbols[cur] || '$';
+  return sym + groupDigits(roundMoney(num), cur);
+}
+
+/* Money, dates, numbers and text. Nothing here touches the page. */
+
+const currencySymbols = {
+  USD: '$', EUR: '€', GBP: '£', CAD: 'C$', AUD: 'A$', INR: '₹'
+};
+
+function localISODate(date) {
+  const d = date || new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
+}
+
+function addLocalDays(date, days) {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  d.setDate(d.getDate() + days);
+  return d;
+}
+
+// Round half a cent up. Multiplying by 100 in binary can land just under the half
+// (910.985 becomes 91098.49999999999), so drop that noise before rounding.
+function roundMoney(n) {
+  const x = Number(n);
+  if (!isFinite(x)) return 0;
+  return Math.round(Number((x * 100).toPrecision(15))) / 100;
+}
+
+function clampNonNegative(value) {
+  const x = parseFloat(value);
+  if (!isFinite(x) || x < 0) return 0;
+  return x;
+}
+
+// Line total the user sees. Prefer the stored amount so a typed 100
+// does not become 99.99 after the rate is shown rounded to cents.
+function lineAmount(item) {
+  if (!item) return 0;
+  const qty = Number(item.qty) || 0;
+  if (qty === 0) return 0;
+  if (item.amount != null && item.amount !== '' && isFinite(Number(item.amount))) {
+    return roundMoney(item.amount);
+  }
+  return roundMoney(qty * (Number(item.rate) || 0));
+}
+
+// Keep a fraction-of-a-cent rate the user typed (0.125), but show a rate worked out
+// from a typed amount (100 / 3) in cents.
+function formatRateForInput(rate) {
+  const x = Number(rate) || 0;
+  const four = Math.round(x * 10000) / 10000;
+  if (four !== roundMoney(x) && Math.abs(x - four) < 1e-9) return String(four);
+  return roundMoney(x).toFixed(2);
+}
+
+// 55552.5 → 55,552.50. Up to four decimals for rates.
+function groupDigits(num, currency, maxDecimals) {
+  return Number(num).toLocaleString(currency === 'INR' ? 'en-IN' : 'en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: maxDecimals || 2
+  });
+}
+
+function sumLineAmounts(itemList) {
+  const cents = itemList.reduce((sum, item) => sum + Math.round(lineAmount(item) * 100), 0);
+  return cents / 100;
+}
+
+// Tax is worked out on the subtotal, before the discount. Negative entries count as 0, and the
+// discount stops at the amount owed, so the printed lines always add up to the total.
+function computeTotals(itemList, taxRate, discount) {
+  const subtotal = sumLineAmounts(itemList);
+  const rate = clampNonNegative(taxRate);
+  const taxAmount = roundMoney(subtotal * rate / 100);
+  const owed = roundMoney(subtotal + taxAmount);
+  const disc = Math.min(roundMoney(clampNonNegative(discount)), owed);
+  return { subtotal: subtotal, taxRate: rate, taxAmount: taxAmount, discount: disc, grand: roundMoney(owed - disc) };
+}
+
+// INV-1042 → INV-1043, 001042 → 001043. No trailing digits → DRAFT-1, DRAFT-2.
+function formatDocumentNumber(raw, index, pageCount) {
+  const value = String(raw == null ? '' : raw).trim();
+  const base = value === '' ? '1' : value;
+  if (pageCount <= 1) return base;
+  const match = base.match(/^(.*?)(\d+)$/);
+  if (match) {
+    const prefix = match[1];
+    const digits = match[2];
+    let next = String(BigInt(digits) + BigInt(index));
+    if (next.length < digits.length) next = next.padStart(digits.length, '0');
+    return prefix + next;
+  }
+  return base + '-' + (index + 1);
+}
+
+function text(value) {
+  return value == null ? '' : String(value);
+}
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function normalizeItem(raw) {
+  const item = Object.assign({}, DOC.newItem, raw);
+  item.qty = clampNonNegative(item.qty == null ? 1 : item.qty);
+  item.rate = clampNonNegative(item.rate);
+  if (item.qty === 0) item.amount = 0;
+  else if (item.amount == null || item.amount === '') item.amount = roundMoney(item.qty * item.rate);
+  else item.amount = roundMoney(clampNonNegative(item.amount));
+  if (DOC.itemTypes && !DOC.itemTypes.includes(item.type)) item.type = DOC.newItem.type;
+  return item;
+}
+
+/* The form on screen: line items, service addresses, logo, signature. */
+
+let addresses = [];
+let items = [];
+let nextAddressId = 1;
+let nextItemId = 1;
+const MAX_ADDRESSES = 10;
+
+// Data-URL logo only. Reading img.src after a cleared attribute can be the page URL.
+let logoDataUrl = '';
+const MAX_LOGO_CHARS = 900000;
+
+function field(id) {
+  return document.getElementById(id);
+}
+
+function resetControl(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (el.tagName === 'SELECT') {
+    let index = 0;
+    for (let i = 0; i < el.options.length; i++) {
+      if (el.options[i].defaultSelected) {
+        index = i;
+        break;
       }
-      return roundMoney(qty * (Number(item.rate) || 0));
     }
+    el.selectedIndex = index;
+    return;
+  }
+  if ('defaultValue' in el) el.value = el.defaultValue;
+}
 
-    // Keep a fraction-of-a-cent rate the user typed (0.125), but show a rate worked out
-    // from a typed amount (100 / 3) in cents.
-    function formatRateForInput(rate) {
-      const x = Number(rate) || 0;
-      const four = Math.round(x * 10000) / 10000;
-      if (four !== roundMoney(x) && Math.abs(x - four) < 1e-9) return String(four);
-      return roundMoney(x).toFixed(2);
+function prepareLogoDataUrl(dataUrl) {
+  return new Promise(function(resolve, reject) {
+    if (!dataUrl || String(dataUrl).indexOf('data:image/') !== 0) {
+      resolve('');
+      return;
     }
-
-    // 55552.5 → 55,552.50. Up to four decimals for rates.
-    function groupDigits(num, currency, maxDecimals) {
-      return Number(num).toLocaleString(currency === 'INR' ? 'en-IN' : 'en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: maxDecimals || 2
-      });
-    }
-
-    function sumLineAmounts(itemList) {
-      const cents = itemList.reduce((sum, item) => sum + Math.round(lineAmount(item) * 100), 0);
-      return cents / 100;
-    }
-
-    // Tax is worked out on the subtotal, before the discount. Negative entries count as 0, and the
-    // discount stops at the amount owed, so the printed lines always add up to the total.
-    function computeTotals(itemList, taxRate, discount) {
-      const subtotal = sumLineAmounts(itemList);
-      const rate = clampNonNegative(taxRate);
-      const taxAmount = roundMoney(subtotal * rate / 100);
-      const owed = roundMoney(subtotal + taxAmount);
-      const disc = Math.min(roundMoney(clampNonNegative(discount)), owed);
-      return { subtotal: subtotal, taxRate: rate, taxAmount: taxAmount, discount: disc, grand: roundMoney(owed - disc) };
-    }
-
-    // INV-1042 → INV-1043, 001042 → 001043. No trailing digits → DRAFT-1, DRAFT-2.
-    function formatDocumentNumber(raw, index, pageCount) {
-      const value = String(raw == null ? '' : raw).trim();
-      const base = value === '' ? '1' : value;
-      if (pageCount <= 1) return base;
-      const match = base.match(/^(.*?)(\d+)$/);
-      if (match) {
-        const prefix = match[1];
-        const digits = match[2];
-        let next = String(BigInt(digits) + BigInt(index));
-        if (next.length < digits.length) next = next.padStart(digits.length, '0');
-        return prefix + next;
-      }
-      return base + '-' + (index + 1);
-    }
-
-    // Option values contain double quotes. Those break a double-quoted style attribute,
-    // so the print rule falls back to the stylesheet font. Single quotes are valid CSS.
-    function signatureStyleAttr(font, size) {
-      const family = String(font || 'cursive').replace(/"/g, "'");
-      return 'font-family:' + family + ';font-size:' + size + ';font-weight:700;';
-    }
-
-    function applyPrintSignature(root, font, size) {
-      if (!root) return;
-      const el = root.querySelector('.print-sig-name');
-      if (!el) return;
-      el.style.fontFamily = font || 'cursive';
-      el.style.fontSize = size;
-      el.style.fontWeight = '700';
-    }
-
-    function resetControl(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      if (el.tagName === 'SELECT') {
-        let index = 0;
-        for (let i = 0; i < el.options.length; i++) {
-          if (el.options[i].defaultSelected) {
-            index = i;
-            break;
-          }
-        }
-        el.selectedIndex = index;
+    const img = new Image();
+    img.onload = function() {
+      // Small enough already. Decoding it first is what catches files that are not pictures.
+      if (dataUrl.length <= MAX_LOGO_CHARS) {
+        resolve(dataUrl);
         return;
       }
-      if ('defaultValue' in el) el.value = el.defaultValue;
-    }
-
-    function prepareLogoDataUrl(dataUrl) {
-      return new Promise(function(resolve, reject) {
-        if (!dataUrl || String(dataUrl).indexOf('data:image/') !== 0) {
-          resolve('');
+      try {
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (!w || !h) {
+          resolve(dataUrl);
           return;
         }
-        const img = new Image();
-        img.onload = function() {
-          // Small enough already. Decoding it first is what catches files that are not pictures.
-          if (dataUrl.length <= MAX_LOGO_CHARS) {
-            resolve(dataUrl);
-            return;
-          }
-          try {
-            let w = img.naturalWidth || img.width;
-            let h = img.naturalHeight || img.height;
-            if (!w || !h) {
-              resolve(dataUrl);
-              return;
-            }
-            const maxDim = 1000;
-            const scale = Math.min(1, maxDim / Math.max(w, h));
-            w = Math.max(1, Math.round(w * scale));
-            h = Math.max(1, Math.round(h * scale));
-            const canvas = document.createElement('canvas');
-            const draw = function(width, height, quality) {
-              canvas.width = width;
-              canvas.height = height;
-              const ctx = canvas.getContext('2d');
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, width, height);
-              ctx.drawImage(img, 0, 0, width, height);
-              return canvas.toDataURL('image/jpeg', quality);
-            };
-            let quality = 0.85;
-            let out = draw(w, h, quality);
-            while (out.length > MAX_LOGO_CHARS && quality > 0.45) {
-              quality = Math.round((quality - 0.1) * 100) / 100;
-              out = draw(w, h, quality);
-            }
-            let guard = 0;
-            while (out.length > MAX_LOGO_CHARS && w > 180 && guard < 6) {
-              guard += 1;
-              const prevW = w;
-              w = Math.max(180, Math.round(w * 0.7));
-              h = Math.max(1, Math.round(h * (w / prevW)));
-              out = draw(w, h, Math.max(quality, 0.5));
-            }
-            resolve(out);
-          } catch (err) {
-            resolve(dataUrl);
-          }
+        const maxDim = 1000;
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        w = Math.max(1, Math.round(w * scale));
+        h = Math.max(1, Math.round(h * scale));
+        const canvas = document.createElement('canvas');
+        const draw = function(width, height, quality) {
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          return canvas.toDataURL('image/jpeg', quality);
         };
-        img.onerror = function() {
-          reject(new Error('unreadable image'));
-        };
-        img.src = dataUrl;
-      });
-    }
-
-    function applyLogoSrc(dataUrl) {
-      logoDataUrl = (dataUrl && String(dataUrl).indexOf('data:image/') === 0) ? String(dataUrl) : '';
-      const img = document.getElementById('logoImg');
-      if (!img) return;
-      if (logoDataUrl) {
-        img.src = logoDataUrl;
-        img.classList.remove('hidden');
-        document.getElementById('logoPlaceholder').classList.add('hidden');
-        document.getElementById('logoUpload').classList.add('has-logo');
-      } else {
-        img.removeAttribute('src');
-        img.classList.add('hidden');
-        document.getElementById('logoPlaceholder').classList.remove('hidden');
-        document.getElementById('logoUpload').classList.remove('has-logo');
-      }
-    }
-
-    function currentLogoForSave() {
-      return logoDataUrl || '';
-    }
-
-    // Print a copy of the pages in a hidden iframe so the print view is not
-    // wiped on a timer. Browsers that do not block inside print() (Safari,
-    // especially iOS) were able to capture a blank page after 2 seconds.
-    function printHtmlDocument(bodyHtml, onDone) {
-      const stale = document.querySelectorAll('iframe[data-print-frame]');
-      for (let i = 0; i < stale.length; i++) stale[i].remove();
-
-      const iframe = document.createElement('iframe');
-      iframe.setAttribute('data-print-frame', '');
-      iframe.setAttribute('title', 'Print document');
-      iframe.style.cssText = 'position:fixed;left:-10000px;top:0;width:800px;height:1100px;border:0;';
-      document.body.appendChild(iframe);
-
-      const frameWin = iframe.contentWindow;
-      const frameDoc = frameWin.document;
-      let css = '';
-      const styleNodes = document.querySelectorAll('style');
-      for (let s = 0; s < styleNodes.length; s++) css += styleNodes[s].textContent;
-      frameDoc.open();
-      frameDoc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title> </title><style>' + css + '</style></head><body>' + bodyHtml + '</body></html>');
-      frameDoc.close();
-
-      const srcSigs = document.querySelectorAll('#printContainer .print-sig-name');
-      const dstSigs = frameDoc.querySelectorAll('.print-sig-name');
-      for (let i = 0; i < dstSigs.length && i < srcSigs.length; i++) {
-        dstSigs[i].style.fontFamily = srcSigs[i].style.fontFamily;
-        dstSigs[i].style.fontSize = srcSigs[i].style.fontSize;
-        dstSigs[i].style.fontWeight = '700';
-      }
-
-      let done = false;
-      const originalTitle = document.title;
-      document.title = ' ';
-      let titleTimer = 0;
-      function finish() {
-        if (done) return;
-        done = true;
-        frameWin.removeEventListener('afterprint', finish);
-        window.removeEventListener('afterprint', finish);
-        window.removeEventListener('focus', onFocus);
-        window.removeEventListener('blur', onBlur);
-        if (titleTimer) clearTimeout(titleTimer);
-        document.title = originalTitle;
-        if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
-        const container = document.getElementById('printContainer');
-        if (container) container.innerHTML = '';
-        if (typeof onDone === 'function') onDone();
-      }
-      function onFocus() {
-        setTimeout(finish, 1000);
-      }
-      function onBlur() {
-        window.removeEventListener('blur', onBlur);
-        window.addEventListener('focus', onFocus);
-      }
-      frameWin.addEventListener('afterprint', finish);
-      window.addEventListener('afterprint', finish);
-      window.addEventListener('blur', onBlur);
-      // Restore the tab title eventually, but never tear down the print document on a clock.
-      titleTimer = setTimeout(function() {
-        if (document.title === ' ') document.title = originalTitle;
-      }, 60000);
-
-      const parentPrint = window.print;
-      if (parentPrint && String(parentPrint).indexOf('[native code]') === -1) {
-        parentPrint.call(frameWin);
-      } else {
-        frameWin.print();
-      }
-    }
-
-    // Keep top Client/Company Name and bottom Client Name in sync
-    function syncClientName(el) {
-      var billTo = document.getElementById('billTo');
-      var clientName = document.getElementById('clientName');
-      if (!billTo || !clientName) return;
-      if (el === billTo) {
-        clientName.value = billTo.value;
-      } else {
-        billTo.value = clientName.value;
-      }
-    }
-
-    // Live cursive signature preview + style
-    function updateSignaturePreview() {
-      const name = document.getElementById('pocName').value.trim();
-      document.getElementById('sigPreview').textContent = name;
-      applySignatureStyle();
-    }
-
-    function applySignatureStyle() {
-      const font = document.getElementById('sigFont').value;
-      const size = document.getElementById('sigSize').value + 'px';
-      const el = document.getElementById('sigPreview');
-      el.style.fontFamily = font;
-      el.style.fontSize = size;
-      document.getElementById('sigSizeLabel').textContent = size;
-    }
-
-    // The due date follows the invoice date and "Net N" terms until someone picks a due date by hand.
-    let dueDateChosen = false;
-
-    // Days allowed by the payment terms, 30 when blank (the field's hint), null when it is some other wording.
-    function termDays(terms) {
-      const value = String(terms || '').trim();
-      if (value === '') return 30;
-      if (/\b(receipt|immediate(ly)?)\b/i.test(value)) return 0;
-      const net = value.match(/\bnet[\s-]*(\d{1,3})\b/i);
-      return net ? parseInt(net[1], 10) : null;
-    }
-
-    function expectedDueDate() {
-      const parts = document.getElementById('invoiceDate').value.split('-').map(Number);
-      const days = termDays(document.getElementById('paymentTerms').value);
-      if (parts.length !== 3 || !parts[0] || days === null) return '';
-      return localISODate(addLocalDays(new Date(parts[0], parts[1] - 1, parts[2]), days));
-    }
-
-    function followDueDate() {
-      const due = expectedDueDate();
-      if (!dueDateChosen && due) document.getElementById('dueDate').value = due;
-    }
-
-    function randomInvoiceNumber() {
-      return Math.floor(Math.random() * (20000 - 10000 + 1)) + 10000;
-    }
-
-    // Init
-    document.addEventListener('DOMContentLoaded', () => {
-      const todayDate = new Date();
-      const today = localISODate(todayDate);
-      document.getElementById('invoiceDate').value = today;
-      document.getElementById('dueDate').value = localISODate(addLocalDays(todayDate, 30));
-
-      document.getElementById('invoiceNumber').value = randomInvoiceNumber();
-      document.getElementById('sigDate').value = today;
-
-      // Wire Add Address button (more reliable than inline onclick)
-      var addBtn = document.getElementById('addAddressBtn');
-      if (addBtn) {
-        addBtn.addEventListener('click', function(e) {
-          e.preventDefault();
-          addAddress();
-        });
-      }
-
-      addItem();
-      updateAddressCount();
-      updateSignaturePreview();
-      applySignatureStyle();
-      markClean();
-    });
-
-    // Logo handling
-    function handleLogo(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      if (file.type && file.type.indexOf('image/') !== 0) {
-        alert('Please choose an image file.');
-        e.target.value = '';
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        prepareLogoDataUrl(ev.target.result).then(function(dataUrl) {
-          applyLogoSrc(dataUrl);
-        }).catch(function() {
-          e.target.value = '';
-          alert('This browser could not open that image. Please use a PNG or JPG file.');
-        });
-      };
-      reader.onerror = function() {
-        e.target.value = '';
-        alert('This browser could not open that image. Please use a PNG or JPG file.');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function removeLogo() {
-      applyLogoSrc('');
-      const input = document.getElementById('logoInput');
-      if (input) input.value = '';
-    }
-
-    // Addresses (1–10)
-    let nextAddressId = 1;
-
-    function addAddress() {
-      if (addresses.length >= MAX_ADDRESSES) {
-        alert('Maximum of 10 addresses reached.');
-        return;
-      }
-      const id = nextAddressId++;
-      addresses.push({
-        id: id,
-        label: '',
-        address: ''
-      });
-      renderAddresses();
-      updateAddressCount();
-    }
-
-    function removeAddress(id) {
-      addresses = addresses.filter(function(a) { return a.id !== id; });
-      renderAddresses();
-      updateAddressCount();
-    }
-
-    function updateAddress(id, field, value) {
-      for (var i = 0; i < addresses.length; i++) {
-        if (addresses[i].id === id) {
-          addresses[i][field] = value;
-          break;
+        let quality = 0.85;
+        let out = draw(w, h, quality);
+        while (out.length > MAX_LOGO_CHARS && quality > 0.45) {
+          quality = Math.round((quality - 0.1) * 100) / 100;
+          out = draw(w, h, quality);
         }
-      }
-    }
-
-    function renderAddresses() {
-      var list = document.getElementById('addressesList');
-      if (!list) return;
-
-      if (addresses.length === 0) {
-        list.innerHTML = '<div class="addresses-empty" id="addressesEmpty">No service addresses yet. Click “+ Add Address” to add up to 10 locations.</div>';
-        return;
-      }
-
-      var html = '';
-      for (var i = 0; i < addresses.length; i++) {
-        var addr = addresses[i];
-        html += '<div class="address-item">' +
-          '<input type="text" value="' + escapeHtml(addr.label) + '" aria-label="Address label" placeholder="Label (e.g. DC, HQ)" ' +
-          'oninput="updateAddress(' + addr.id + ', \'label\', this.value)" />' +
-          '<textarea aria-label="Address" placeholder="Street, City, State ZIP" ' +
-          'oninput="updateAddress(' + addr.id + ', \'address\', this.value)">' + escapeHtml(addr.address) + '</textarea>' +
-          '<button type="button" class="remove-addr" title="Remove" aria-label="Remove" onclick="removeAddress(' + addr.id + ')">×</button>' +
-          '</div>';
-      }
-      list.innerHTML = html;
-    }
-
-    function updateAddressCount() {
-      var countEl = document.getElementById('addressCount');
-      var btn = document.getElementById('addAddressBtn');
-      if (countEl) countEl.textContent = addresses.length + ' / ' + MAX_ADDRESSES;
-      if (btn) btn.disabled = addresses.length >= MAX_ADDRESSES;
-    }
-
-    // Line items
-    let nextItemId = 1;
-
-    function addItem() {
-      const id = nextItemId++;
-      items.push({ id, description: '', qty: 1, rate: 0, amount: 0 });
-      renderItems();
-      recalculate();
-    }
-
-    function removeItem(id) {
-      if (items.length <= 1) return;
-      items = items.filter(i => i.id !== id);
-      renderItems();
-      recalculate();
-    }
-
-    function updateItem(id, field, value) {
-      const item = items.find(i => i.id === id);
-      if (!item) return;
-
-      const row = document.querySelector('tr[data-item-id="' + id + '"]');
-      const rateInput = row ? row.querySelector('.rate-input') : null;
-      const amountInput = row ? row.querySelector('.amount-input') : null;
-      const qtyInput = row ? row.querySelector('.qty-input') : null;
-
-      if (field === 'amount') {
-        // Keep the typed amount. Store an exact rate so qty × rate rounds back to it.
-        if (item.qty > 0) {
-          const amount = roundMoney(clampNonNegative(value));
-          item.amount = amount;
-          item.rate = amount / item.qty;
-          if (rateInput) rateInput.value = formatRateForInput(item.rate);
-          if (amountInput && (Number(value) < 0 || (value !== '' && roundMoney(value) !== amount))) {
-            amountInput.value = amount.toFixed(2);
-          }
-        } else {
-          item.amount = 0;
-          if (amountInput) amountInput.value = '0.00';
+        let guard = 0;
+        while (out.length > MAX_LOGO_CHARS && w > 180 && guard < 6) {
+          guard += 1;
+          const prevW = w;
+          w = Math.max(180, Math.round(w * 0.7));
+          h = Math.max(1, Math.round(h * (w / prevW)));
+          out = draw(w, h, Math.max(quality, 0.5));
         }
-      } else if (field === 'qty' || field === 'rate') {
-        const clamped = clampNonNegative(value);
-        item[field] = clamped;
-        const edited = field === 'qty' ? qtyInput : rateInput;
-        if (edited && Number(value) < 0) edited.value = String(clamped);
-        item.amount = roundMoney(item.qty * item.rate);
-        if (amountInput) amountInput.value = item.amount.toFixed(2);
-      } else {
-        item[field] = value;
-      }
-      recalculate();
-    }
-
-    function renderItems() {
-      const tbody = document.getElementById('itemsBody');
-      tbody.innerHTML = '';
-
-      items.forEach(item => {
-        if (item.amount == null) item.amount = roundMoney((Number(item.qty) || 0) * (Number(item.rate) || 0));
-        const amount = lineAmount(item).toFixed(2);
-        const tr = document.createElement('tr');
-        tr.setAttribute('data-item-id', item.id);
-        tr.innerHTML = `
-          <td><input type="text" aria-label="Description" value="${escapeHtml(item.description)}" placeholder="Description of item/service..."
-                     oninput="updateItem(${item.id}, 'description', this.value)" /></td>
-          <td data-label="Qty"><input aria-label="Quantity" class="qty-input" type="number" min="0" step="0.01" value="${item.qty}"
-                     oninput="updateItem(${item.id}, 'qty', this.value)" /></td>
-          <td data-label="Rate"><input aria-label="Rate" class="rate-input" type="number" min="0" step="0.01" value="${formatRateForInput(item.rate)}"
-                     oninput="updateItem(${item.id}, 'rate', this.value)" /></td>
-          <td class="amount-cell" data-label="Amount">
-            <input aria-label="Amount" class="amount-input" type="number" min="0" step="0.01" value="${amount}"
-                   oninput="updateItem(${item.id}, 'amount', this.value)" style="text-align:right;width:100%;" />
-          </td>
-          <td><button type="button" class="remove-row" onclick="removeItem(${item.id})" title="Remove" aria-label="Remove">×</button></td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function recalculate() {
-      ['taxRate', 'discount'].forEach(function(id) {
-        const el = document.getElementById(id);
-        if (Number(el.value) < 0) el.value = '0';
-      });
-      const totals = computeTotals(
-        items,
-        document.getElementById('taxRate').value,
-        document.getElementById('discount').value
-      );
-      document.getElementById('subtotal').textContent = formatMoney(totals.subtotal);
-      document.getElementById('taxAmount').textContent = formatMoney(totals.taxAmount);
-      document.getElementById('grandTotal').textContent = formatMoney(totals.grand);
-    }
-
-    function formatMoney(num, currency) {
-      const cur = currency || document.getElementById('currency').value;
-      const sym = currencySymbols[cur] || '$';
-      return sym + groupDigits(roundMoney(num), cur);
-    }
-
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function normalizeItem(raw) {
-      const item = Object.assign({ description: '', qty: 1, rate: 0, amount: 0 }, raw);
-      item.qty = clampNonNegative(item.qty == null ? 1 : item.qty);
-      item.rate = clampNonNegative(item.rate);
-      if (item.qty === 0) item.amount = 0;
-      else if (item.amount == null || item.amount === '') item.amount = roundMoney(item.qty * item.rate);
-      else item.amount = roundMoney(clampNonNegative(item.amount));
-      return item;
-    }
-
-    // PDF / Print — generates one page per service address
-    function downloadPDF() {
-      const container = document.getElementById('printContainer');
-      container.innerHTML = '';
-
-      const data = {
-        invoiceNumber: document.getElementById('invoiceNumber').value || '1',
-        invoiceDate: document.getElementById('invoiceDate').value || '',
-        dueDate: document.getElementById('dueDate').value || '',
-        paymentTerms: document.getElementById('paymentTerms').value || '',
-        companyName: document.getElementById('companyName').value || '',
-        billTo: document.getElementById('billTo').value || '',
-        notes: document.getElementById('notes').value || '',
-        taxRate: parseFloat(document.getElementById('taxRate').value) || 0,
-        discount: parseFloat(document.getElementById('discount').value) || 0,
-        currency: document.getElementById('currency').value || 'USD',
-        pocName: document.getElementById('pocName').value || '',
-        pocTitle: document.getElementById('pocTitle').value || '',
-        clientName: document.getElementById('clientName').value || '',
-        sigDate: document.getElementById('sigDate').value || '',
-        sigFont: document.getElementById('sigFont').value,
-        sigSize: document.getElementById('sigSize').value + 'px',
-        logo: currentLogoForSave(),
-        items: items.map(normalizeItem),
-        addresses: addresses.slice()
-      };
-
-      const totals = computeTotals(data.items, data.taxRate, data.discount);
-      const sym = currencySymbols[data.currency] || '$';
-
-      // Only print one page per real address (max 10). If none, print exactly 1 page.
-      let pages = (data.addresses || []).slice(0, 10);
-      // Keep addresses that have at least a label or address text
-      pages = pages.filter(a => (a.label && a.label.trim()) || (a.address && a.address.trim()));
-      if (pages.length === 0) {
-        pages = [{ label: '', address: '' }]; // single invoice, no service address
-      }
-
-      pages.forEach((addr, idx) => {
-        const pageNum = formatDocumentNumber(data.invoiceNumber, idx, pages.length);
-
-        const page = document.createElement('div');
-        page.className = 'invoice-page';
-
-        let logoHtml = data.logo ? `<img class="print-logo" src="${escapeHtml(data.logo)}" alt="Logo" />` : '';
-
-        let rowsHtml = '';
-        data.items.forEach(item => {
-          const amount = groupDigits(lineAmount(item), data.currency);
-          const rateText = groupDigits(formatRateForInput(item.rate), data.currency, 4);
-          rowsHtml += `
-            <tr>
-              <td>${escapeHtml(item.description) || '&nbsp;'}</td>
-              <td class="print-qty">${item.qty}</td>
-              <td class="print-rate">${sym}${rateText}</td>
-              <td class="print-amount">${sym}${amount}</td>
-            </tr>`;
-        });
-
-        let addressHtml = '';
-        if (addr.label || addr.address) {
-          addressHtml = `
-            <div class="print-address-box">
-              <div class="print-label">Service Address / Location</div>
-              <div class="print-value"><strong>${escapeHtml(addr.label)}</strong>${addr.label && addr.address ? '<br>' : ''}${escapeHtml(addr.address)}</div>
-            </div>`;
-        }
-
-        page.innerHTML = `
-          ${logoHtml}
-          <div class="print-header">
-            <div>
-              <h1 class="print-title">INVOICE</h1>
-              ${data.companyName ? `<div style="font-size:15px;font-weight:600;margin-top:4px;color:#0f172a;">${escapeHtml(data.companyName)}</div>` : ''}
-            </div>
-            <div class="print-meta">
-              <div><strong>Invoice #</strong> <span class="print-doc-number">${escapeHtml(pageNum)}</span></div>
-              <div><strong>Date</strong> ${escapeHtml(data.invoiceDate)}</div>
-              <div><strong>Due Date</strong> ${escapeHtml(data.dueDate)}</div>
-              ${data.paymentTerms ? `<div><strong>Terms</strong> ${escapeHtml(data.paymentTerms)}</div>` : ''}
-            </div>
-          </div>
-
-          <div class="print-parties">
-            <div>
-              <div class="print-label">Client / Company Name</div>
-              <div class="print-value">${escapeHtml(data.billTo) || '—'}</div>
-            </div>
-          </div>
-
-          ${addressHtml}
-
-          <table class="print-table">
-            <thead>
-              <tr>
-                <th>Item / Description</th>
-                <th>Qty</th>
-                <th>Rate</th>
-                <th>Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rowsHtml || '<tr><td colspan="4">&nbsp;</td></tr>'}
-            </tbody>
-          </table>
-
-          <div class="print-totals">
-            <div class="print-total-row">
-              <span>Subtotal</span>
-              <span class="print-subtotal">${sym}${groupDigits(totals.subtotal, data.currency)}</span>
-            </div>
-            <div class="print-total-row">
-              <span>Tax (${totals.taxRate}%)</span>
-              <span>${sym}${groupDigits(totals.taxAmount, data.currency)}</span>
-            </div>
-            ${totals.discount > 0 ? `
-            <div class="print-total-row">
-              <span>Discount</span>
-              <span>-${sym}${groupDigits(totals.discount, data.currency)}</span>
-            </div>` : ''}
-            <div class="print-total-row grand">
-              <span>Total Due</span>
-              <span class="print-grand">${sym}${groupDigits(totals.grand, data.currency)}</span>
-            </div>
-          </div>
-
-          ${data.notes ? `
-          <div class="print-notes"><div class="print-label">Notes</div>${escapeHtml(data.notes)}</div>` : ''}
-
-          <div class="print-sig-section">
-            <div class="print-label" style="margin-bottom:10px;">Client Authorization</div>
-            <div class="print-sig-fields">
-              <div>
-                <div class="print-label">POC Name</div>
-                <div>${escapeHtml(data.pocName) || ' '}</div>
-              </div>
-              <div>
-                <div class="print-label">Title</div>
-                <div>${escapeHtml(data.pocTitle) || ' '}</div>
-              </div>
-              <div style="grid-column:1/-1;">
-                <div class="print-label">Client Name</div>
-                <div>${escapeHtml(data.clientName) || ' '}</div>
-              </div>
-            </div>
-            <div class="print-signature-lines">
-              <div class="print-sig-line" data-label="Signature">
-                <span class="print-sig-name" style="${signatureStyleAttr(data.sigFont, data.sigSize)}">${escapeHtml(data.pocName)}</span>
-              </div>
-              <div class="print-sig-line" data-label="Date">
-                <span style="font-size:14px;padding-bottom:2px;">${escapeHtml(data.sigDate)}</span>
-              </div>
-            </div>
-            <p class="print-cert">
-              I hereby certify that the information contained herein is true, accurate, and complete to the best of my knowledge and belief.
-            </p>
-          </div>
-        `;
-
-        applyPrintSignature(page, data.sigFont, data.sigSize);
-        container.appendChild(page);
-      });
-
-      printHtmlDocument(container.innerHTML);
-    }
-
-    // Draft save/load (localStorage)
-    const DRAFT_KEY = 'localInvoiceDraft';
-
-    function collectDraft() {
-      return {
-        invoiceNumber: document.getElementById('invoiceNumber').value,
-        invoiceDate: document.getElementById('invoiceDate').value,
-        dueDate: document.getElementById('dueDate').value,
-        paymentTerms: document.getElementById('paymentTerms').value,
-        companyName: document.getElementById('companyName').value,
-        billTo: document.getElementById('billTo').value,
-        notes: document.getElementById('notes').value,
-        taxRate: document.getElementById('taxRate').value,
-        discount: document.getElementById('discount').value,
-        currency: document.getElementById('currency').value,
-        pocName: document.getElementById('pocName').value,
-        pocTitle: document.getElementById('pocTitle').value,
-        clientName: document.getElementById('clientName').value,
-        sigDate: document.getElementById('sigDate').value,
-        sigFont: document.getElementById('sigFont').value,
-        sigSize: document.getElementById('sigSize').value,
-        addresses: addresses,
-        items: items.map(normalizeItem),
-        logo: currentLogoForSave()
-      };
-    }
-
-    // One saved draft per tool. Browsers can block storage altogether, so reading can throw too.
-    // Returns the draft object, null when there is none, or undefined after telling the user why not.
-    function readDraft() {
-      let raw;
-      try {
-        raw = localStorage.getItem(DRAFT_KEY);
+        resolve(out);
       } catch (err) {
+        resolve(dataUrl);
+      }
+    };
+    img.onerror = function() {
+      reject(new Error('unreadable image'));
+    };
+    img.src = dataUrl;
+  });
+}
+
+function applyLogoSrc(dataUrl) {
+  logoDataUrl = (dataUrl && String(dataUrl).indexOf('data:image/') === 0) ? String(dataUrl) : '';
+  const img = document.getElementById('logoImg');
+  if (!img) return;
+  if (logoDataUrl) {
+    img.src = logoDataUrl;
+    img.classList.remove('hidden');
+    document.getElementById('logoPlaceholder').classList.add('hidden');
+    document.getElementById('logoUpload').classList.add('has-logo');
+  } else {
+    img.removeAttribute('src');
+    img.classList.add('hidden');
+    document.getElementById('logoPlaceholder').classList.remove('hidden');
+    document.getElementById('logoUpload').classList.remove('has-logo');
+  }
+}
+
+function currentLogoForSave() {
+  return logoDataUrl || '';
+}
+
+function handleLogo(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  if (file.type && file.type.indexOf('image/') !== 0) {
+    alert('Please choose an image file.');
+    e.target.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    prepareLogoDataUrl(ev.target.result).then(function(dataUrl) {
+      applyLogoSrc(dataUrl);
+    }).catch(function() {
+      e.target.value = '';
+      alert('This browser could not open that image. Please use a PNG or JPG file.');
+    });
+  };
+  reader.onerror = function() {
+    e.target.value = '';
+    alert('This browser could not open that image. Please use a PNG or JPG file.');
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeLogo() {
+  applyLogoSrc('');
+  const input = document.getElementById('logoInput');
+  if (input) input.value = '';
+}
+
+// Keep the client name at the top and the one in the signature block the same.
+function syncClientName(el) {
+  const top = field(DOC.clientField);
+  const signed = field(DOC.signedClientField);
+  if (el === top) signed.value = top.value;
+  else top.value = signed.value;
+}
+
+// Live cursive signature preview + style
+function updateSignaturePreview() {
+  const name = document.getElementById('pocName').value.trim();
+  document.getElementById('sigPreview').textContent = name;
+  applySignatureStyle();
+}
+
+function applySignatureStyle() {
+  const font = document.getElementById('sigFont').value;
+  const size = document.getElementById('sigSize').value + 'px';
+  const el = document.getElementById('sigPreview');
+  el.style.fontFamily = font;
+  el.style.fontSize = size;
+  document.getElementById('sigSizeLabel').textContent = size;
+}
+
+function addAddress() {
+  if (addresses.length >= MAX_ADDRESSES) {
+    alert('Maximum of 10 addresses reached.');
+    return;
+  }
+  const id = nextAddressId++;
+  addresses.push({
+    id: id,
+    label: '',
+    address: ''
+  });
+  renderAddresses();
+  updateAddressCount();
+}
+
+function removeAddress(id) {
+  addresses = addresses.filter(function(a) { return a.id !== id; });
+  renderAddresses();
+  updateAddressCount();
+}
+
+function updateAddress(id, field, value) {
+  for (var i = 0; i < addresses.length; i++) {
+    if (addresses[i].id === id) {
+      addresses[i][field] = value;
+      break;
+    }
+  }
+}
+
+function renderAddresses() {
+  var list = document.getElementById('addressesList');
+  if (!list) return;
+
+  if (addresses.length === 0) {
+    list.innerHTML = '<div class="addresses-empty">No service addresses yet. Click “+ Add Address” to add up to 10 locations.</div>';
+    return;
+  }
+
+  var html = '';
+  for (var i = 0; i < addresses.length; i++) {
+    var addr = addresses[i];
+    html += '<div class="address-item">' +
+      '<input type="text" value="' + escapeHtml(addr.label) + '" aria-label="Address label" placeholder="Label (e.g. DC, HQ)" ' +
+      'oninput="updateAddress(' + addr.id + ', \'label\', this.value)" />' +
+      '<textarea aria-label="Address" placeholder="Street, City, State ZIP" ' +
+      'oninput="updateAddress(' + addr.id + ', \'address\', this.value)">' + escapeHtml(addr.address) + '</textarea>' +
+      '<button type="button" class="remove-btn" title="Remove" aria-label="Remove" onclick="removeAddress(' + addr.id + ')">×</button>' +
+      '</div>';
+  }
+  list.innerHTML = html;
+}
+
+function updateAddressCount() {
+  var countEl = document.getElementById('addressCount');
+  var btn = document.getElementById('addAddressBtn');
+  if (countEl) countEl.textContent = addresses.length + ' / ' + MAX_ADDRESSES;
+  if (btn) btn.disabled = addresses.length >= MAX_ADDRESSES;
+}
+
+function addItem() {
+  items.push(Object.assign({}, DOC.newItem, { id: nextItemId++ }));
+  renderItems();
+  DOC.changed();
+}
+
+function removeItem(id) {
+  if (items.length <= 1) return;
+  items = items.filter(i => i.id !== id);
+  renderItems();
+  DOC.changed();
+}
+
+function updateItem(id, field, value) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+
+  const row = document.querySelector('tr[data-item-id="' + id + '"]');
+  const rateInput = row ? row.querySelector('.rate-input') : null;
+  const amountInput = row ? row.querySelector('.amount-input') : null;
+  const qtyInput = row ? row.querySelector('.qty-input') : null;
+
+  if (field === 'amount') {
+    // Keep the typed amount. Store an exact rate so qty × rate rounds back to it.
+    if (item.qty > 0) {
+      const amount = roundMoney(clampNonNegative(value));
+      item.amount = amount;
+      item.rate = amount / item.qty;
+      if (rateInput) rateInput.value = formatRateForInput(item.rate);
+      if (amountInput && (Number(value) < 0 || (value !== '' && roundMoney(value) !== amount))) {
+        amountInput.value = amount.toFixed(2);
+      }
+    } else {
+      item.amount = 0;
+      if (amountInput) amountInput.value = '0.00';
+    }
+  } else if (field === 'qty' || field === 'rate') {
+    const clamped = clampNonNegative(value);
+    item[field] = clamped;
+    const edited = field === 'qty' ? qtyInput : rateInput;
+    if (edited && Number(value) < 0) edited.value = String(clamped);
+    item.amount = roundMoney(item.qty * item.rate);
+    if (amountInput) amountInput.value = item.amount.toFixed(2);
+  } else {
+    item[field] = value;
+  }
+  DOC.changed();
+}
+
+function renderItems() {
+  const tbody = field('itemsBody');
+  tbody.innerHTML = '';
+
+  items.forEach(item => {
+    if (item.amount == null) item.amount = roundMoney((Number(item.qty) || 0) * (Number(item.rate) || 0));
+    const amount = lineAmount(item).toFixed(2);
+    const types = (DOC.itemTypes || []).map(type =>
+      `<option value="${type}"${item.type === type ? ' selected' : ''}>${type}</option>`).join('');
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-item-id', item.id);
+    tr.innerHTML = `
+      <td><input type="text" aria-label="Description" value="${escapeHtml(item.description)}" placeholder="${DOC.itemPlaceholder}"
+                 oninput="updateItem(${item.id}, 'description', this.value)" /></td>
+      <td data-label="Qty"><input aria-label="Quantity" class="qty-input" type="number" min="0" step="0.01" value="${item.qty}"
+                 oninput="updateItem(${item.id}, 'qty', this.value)" /></td>
+      <td data-label="Rate"><input aria-label="Rate" class="rate-input" type="number" min="0" step="0.01" value="${formatRateForInput(item.rate)}"
+                 oninput="updateItem(${item.id}, 'rate', this.value)" /></td>
+      <td class="amount-cell" data-label="Amount"><input aria-label="Amount" class="amount-input" type="number" min="0" step="0.01" value="${amount}"
+                 oninput="updateItem(${item.id}, 'amount', this.value)" style="text-align:right;width:100%;" /></td>
+      ${types ? `<td data-label="Type"><select aria-label="Type" onchange="updateItem(${item.id}, 'type', this.value)">${types}</select></td>` : ''}
+      <td><button type="button" class="remove-btn" onclick="removeItem(${item.id})" title="Remove" aria-label="Remove">×</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function randomDocumentNumber() {
+  return Math.floor(Math.random() * (20000 - 10000 + 1)) + 10000;
+}
+
+// Number and dates of a new document.
+function setStartValues() {
+  const today = localISODate(new Date());
+  field(DOC.numberField).value = randomDocumentNumber();
+  DOC.dateFields.forEach(id => { field(id).value = today; });
+  DOC.start();
+}
+
+function resetDocument() {
+  if (!confirm('Clear the entire ' + DOC.noun + ' and start over?')) return;
+  addresses = [];
+  items = [];
+  nextAddressId = 1;
+  nextItemId = 1;
+  DOC.fields.forEach(resetControl);
+  setStartValues();
+  updateSignaturePreview();
+  removeLogo();
+  addItem();
+  renderAddresses();
+  updateAddressCount();
+  markClean();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  setStartValues();
+  field('addAddressBtn').addEventListener('click', addAddress);
+  addItem();
+  updateAddressCount();
+  updateSignaturePreview();
+  markClean();
+});
+
+/* The printed document: one per service address. */
+
+// Option values contain double quotes. Those break a double-quoted style attribute,
+// so the print rule falls back to the stylesheet font. Single quotes are valid CSS.
+function signatureStyleAttr(font, size) {
+  const family = String(font || 'cursive').replace(/"/g, "'");
+  return 'font-family:' + family + ';font-size:' + size + ';font-weight:700;';
+}
+
+function applyPrintSignature(root, font, size) {
+  if (!root) return;
+  const el = root.querySelector('.print-sig-name');
+  if (!el) return;
+  el.style.fontFamily = font || 'cursive';
+  el.style.fontSize = size;
+  el.style.fontWeight = '700';
+}
+
+// Print a copy of the pages in a hidden iframe so the print view is not
+// wiped on a timer. Browsers that do not block inside print() (Safari,
+// especially iOS) were able to capture a blank page after 2 seconds.
+function printHtmlDocument(bodyHtml) {
+  const stale = document.querySelectorAll('iframe[data-print-frame]');
+  for (let i = 0; i < stale.length; i++) stale[i].remove();
+
+  const iframe = document.createElement('iframe');
+  iframe.setAttribute('data-print-frame', '');
+  iframe.setAttribute('title', 'Print document');
+  iframe.style.cssText = 'position:fixed;left:-10000px;top:0;width:800px;height:1100px;border:0;';
+  document.body.appendChild(iframe);
+
+  const frameWin = iframe.contentWindow;
+  const frameDoc = frameWin.document;
+  let css = '';
+  const styleNodes = document.querySelectorAll('style');
+  for (let s = 0; s < styleNodes.length; s++) css += styleNodes[s].textContent;
+  frameDoc.open();
+  frameDoc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title> </title><style>' + css + '</style></head><body>' + bodyHtml + '</body></html>');
+  frameDoc.close();
+
+  const srcSigs = document.querySelectorAll('#printContainer .print-sig-name');
+  const dstSigs = frameDoc.querySelectorAll('.print-sig-name');
+  for (let i = 0; i < dstSigs.length && i < srcSigs.length; i++) {
+    dstSigs[i].style.fontFamily = srcSigs[i].style.fontFamily;
+    dstSigs[i].style.fontSize = srcSigs[i].style.fontSize;
+    dstSigs[i].style.fontWeight = '700';
+  }
+
+  let done = false;
+  const originalTitle = document.title;
+  document.title = ' ';
+  let titleTimer = 0;
+  function finish() {
+    if (done) return;
+    done = true;
+    frameWin.removeEventListener('afterprint', finish);
+    window.removeEventListener('afterprint', finish);
+    window.removeEventListener('focus', onFocus);
+    window.removeEventListener('blur', onBlur);
+    if (titleTimer) clearTimeout(titleTimer);
+    document.title = originalTitle;
+    if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+    const container = document.getElementById('printContainer');
+    if (container) container.innerHTML = '';
+  }
+  function onFocus() {
+    setTimeout(finish, 1000);
+  }
+  function onBlur() {
+    window.removeEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+  }
+  frameWin.addEventListener('afterprint', finish);
+  window.addEventListener('afterprint', finish);
+  window.addEventListener('blur', onBlur);
+  // Restore the tab title eventually, but never tear down the print document on a clock.
+  titleTimer = setTimeout(function() {
+    if (document.title === ' ') document.title = originalTitle;
+  }, 60000);
+
+  const parentPrint = window.print;
+  if (parentPrint && String(parentPrint).indexOf('[native code]') === -1) {
+    parentPrint.call(frameWin);
+  } else {
+    frameWin.print();
+  }
+}
+
+function printAddress(addr) {
+  if (!addr.label && !addr.address) return '';
+  return `
+    <div class="print-address-box">
+      <div class="print-label">Service Address / Location</div>
+      <div class="print-value"><strong>${escapeHtml(addr.label)}</strong>${addr.label && addr.address ? '<br>' : ''}${escapeHtml(addr.address)}</div>
+    </div>`;
+}
+
+function printItems(data, heading) {
+  const sym = currencySymbols[data.currency] || '$';
+  const rows = data.items.map(item => {
+    const type = DOC.itemTypes ? ` <span style="color:#64748b;font-size:11px;">(${escapeHtml(item.type)})</span>` : '';
+    return `
+      <tr>
+        <td>${(escapeHtml(item.description) + type) || '&nbsp;'}</td>
+        <td class="print-qty">${item.qty}</td>
+        <td class="print-rate">${sym}${groupDigits(formatRateForInput(item.rate), data.currency, 4)}</td>
+        <td class="print-amount">${sym}${groupDigits(lineAmount(item), data.currency)}</td>
+      </tr>`;
+  }).join('');
+  return `
+    <table class="print-table">
+      <thead><tr><th>${heading}</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function printSignature(data, heading, certification) {
+  return `
+    <div class="print-sig-section">
+      <div class="print-label" style="margin-bottom:10px;">${heading}</div>
+      <div class="print-sig-fields">
+        <div><div class="print-label">POC Name</div><div>${escapeHtml(data.pocName) || ' '}</div></div>
+        <div><div class="print-label">Title</div><div>${escapeHtml(data.pocTitle) || ' '}</div></div>
+        <div style="grid-column:1/-1;"><div class="print-label">Client Name</div><div>${escapeHtml(data[DOC.signedClientField]) || ' '}</div></div>
+      </div>
+      <div class="print-signature-lines">
+        <div class="print-sig-line" data-label="Signature"><span class="print-sig-name" style="${signatureStyleAttr(data.sigFont, data.sigSize + 'px')}">${escapeHtml(data.pocName)}</span></div>
+        <div class="print-sig-line" data-label="Date"><span style="font-size:14px;">${escapeHtml(data.sigDate)}</span></div>
+      </div>
+      <p class="print-cert">${certification}</p>
+    </div>`;
+}
+
+function downloadPDF() {
+  const container = field('printContainer');
+  container.innerHTML = '';
+  const data = collectDraft();
+  const logo = data.logo ? `<img class="print-logo" src="${escapeHtml(data.logo)}" alt="Logo" />` : '';
+
+  // One document per address that has any text, or a single one without an address.
+  let places = data.addresses.filter(a => a.label.trim() || a.address.trim());
+  if (!places.length) places = [{ label: '', address: '' }];
+
+  places.forEach((addr, idx) => {
+    const page = document.createElement('div');
+    page.className = 'doc-page';
+    page.innerHTML = logo + DOC.print(data, formatDocumentNumber(data[DOC.numberField], idx, places.length), printAddress(addr));
+    applyPrintSignature(page, data.sigFont, data.sigSize + 'px');
+    container.appendChild(page);
+  });
+
+  printHtmlDocument(container.innerHTML);
+}
+
+/* Saving and loading. Every field is stored under its own id. */
+
+function collectDraft() {
+  const data = {};
+  DOC.fields.forEach(id => { data[id] = field(id).value; });
+  data.addresses = addresses;
+  data.items = items.map(normalizeItem);
+  data.logo = currentLogoForSave();
+  return Object.assign(data, DOC.collect());
+}
+
+// One saved draft per tool. Browsers can block storage altogether, so reading can throw too.
+// Returns the draft object, null when there is none, or undefined after telling the user why not.
+function readDraft() {
+  let raw;
+  try {
+    raw = localStorage.getItem(DOC.draftKey);
+  } catch (err) {
+    alert('This browser is blocking storage for this page, so drafts cannot be saved or loaded here.');
+    return undefined;
+  }
+  if (!raw) return null;
+  try {
+    const data = JSON.parse(raw);
+    if (data && typeof data === 'object' && !Array.isArray(data)) return data;
+  } catch (err) { /* reported below */ }
+  alert('Could not load draft. The saved copy is damaged. Nothing on this page was changed.');
+  return undefined;
+}
+
+// Rows from a saved draft, with fresh ids so two rows can never share one.
+function draftRows(list, make) {
+  return (Array.isArray(list) ? list : [])
+    .filter(function(row) { return row && typeof row === 'object'; })
+    .map(function(row, i) {
+      const out = make(row);
+      out.id = i + 1;
+      return out;
+    });
+}
+
+// Fill one field from a draft. Anything the field cannot hold falls back to its starting value.
+function fillField(id, value) {
+  const el = field(id);
+  if (el.type === 'number') el.value = clampNonNegative(value);
+  else if (el.tagName === 'SELECT' || el.type === 'range') {
+    el.value = text(value);
+    if (text(value) === '' || el.value !== text(value)) resetControl(id);
+  } else el.value = text(value);
+}
+
+function fillForm(data) {
+  DOC.fields.forEach(id => fillField(id, data[id]));
+  if (!field(DOC.numberField).value) field(DOC.numberField).value = DOC.blankNumber();
+  updateSignaturePreview();
+
+  addresses = draftRows(data.addresses, a => ({ label: text(a.label), address: text(a.address) })).slice(0, MAX_ADDRESSES);
+  nextAddressId = addresses.length + 1;
+  items = draftRows(data.items, normalizeItem);
+  if (!items.length) items = [normalizeItem({ id: 1 })];
+  nextItemId = items.length + 1;
+
+  if (text(data.logo).indexOf('data:image/') === 0) applyLogoSrc(data.logo);
+  else removeLogo();
+
+  DOC.fill(data);
+  renderAddresses();
+  renderItems();
+  DOC.changed();
+  updateAddressCount();
+  markClean();
+}
+
+// What the form looked like when it was last opened, saved, loaded or reset.
+let cleanState = '';
+function markClean() { cleanState = JSON.stringify(collectDraft()); }
+function hasUnsavedWork() { return JSON.stringify(collectDraft()) !== cleanState; }
+
+function saveDraft() {
+  const data = collectDraft();
+  let previous = null;
+  try { previous = JSON.parse(localStorage.getItem(DOC.draftKey)); } catch (err) { /* nothing usable to protect */ }
+  const before = previous && text(previous[DOC.numberField]);
+  const now = data[DOC.numberField];
+  if (before && before !== now &&
+      !confirm('The saved draft is ' + DOC.noun + ' ' + before + '. Only one draft is kept. Replace it with ' + (now || 'this one') + '?')) return;
+
+  const write = function() {
+    const payload = JSON.stringify(data);
+    try {
+      localStorage.setItem(DOC.draftKey, payload);
+    } catch (err) {
+      if (err && err.name === 'SecurityError') {
         alert('This browser is blocking storage for this page, so drafts cannot be saved or loaded here.');
-        return undefined;
+      } else {
+        alert('Could not save this draft. Browser storage is full, usually because the logo is too large. Remove the logo or choose a smaller image, then try again.');
       }
-      if (!raw) return null;
-      try {
-        const data = JSON.parse(raw);
-        if (data && typeof data === 'object' && !Array.isArray(data)) return data;
-      } catch (err) { /* reported below */ }
-      alert('Could not load draft. The saved copy is damaged. Nothing on this page was changed.');
-      return undefined;
+      return;
     }
-
-    // Rows from a saved draft, with fresh ids so two rows can never share one.
-    function draftRows(list, make) {
-      return (Array.isArray(list) ? list : [])
-        .filter(function(row) { return row && typeof row === 'object'; })
-        .map(function(row, i) {
-          const out = make(row);
-          out.id = i + 1;
-          return out;
-        });
-    }
-
-    function text(value) {
-      return value == null ? '' : String(value);
-    }
-
-    // What the form looked like when it was last opened, saved, loaded or reset.
-    let cleanState = '';
-    function markClean() { cleanState = JSON.stringify(collectDraft()); }
-    function hasUnsavedWork() { return JSON.stringify(collectDraft()) !== cleanState; }
-
-    function saveDraft() {
-      const data = collectDraft();
-      let previous = null;
-      try { previous = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (err) { /* nothing usable to protect */ }
-      if (previous && previous.invoiceNumber && String(previous.invoiceNumber) !== data.invoiceNumber &&
-          !confirm('The saved draft is invoice ' + previous.invoiceNumber + '. Only one draft is kept. Replace it with ' + (data.invoiceNumber || 'this one') + '?')) return;
-
-      const write = function() {
-        const payload = JSON.stringify(data);
-        try {
-          localStorage.setItem(DRAFT_KEY, payload);
-        } catch (err) {
-          if (err && err.name === 'SecurityError') {
-            alert('This browser is blocking storage for this page, so drafts cannot be saved or loaded here.');
-          } else {
-            alert('Could not save this draft. Browser storage is full, usually because the logo is too large. Remove the logo or choose a smaller image, then try again.');
-          }
-          return;
-        }
-        cleanState = payload;
-        alert('Draft saved locally in your browser.');
-      };
-      if (data.logo && data.logo.length > MAX_LOGO_CHARS) {
-        prepareLogoDataUrl(data.logo).then(function(smaller) {
-          applyLogoSrc(smaller);
-          data.logo = currentLogoForSave();
-          write();
-        }).catch(write);
-        return;
-      }
+    cleanState = payload;
+    alert('Draft saved locally in your browser.');
+  };
+  if (data.logo && data.logo.length > MAX_LOGO_CHARS) {
+    prepareLogoDataUrl(data.logo).then(function(smaller) {
+      applyLogoSrc(smaller);
+      data.logo = currentLogoForSave();
       write();
+    }).catch(write);
+    return;
+  }
+  write();
+}
+
+function loadDraft() {
+  const data = readDraft();
+  if (data === undefined) return;
+  if (data === null) {
+    alert('No saved draft found.');
+    return;
+  }
+  if (hasUnsavedWork() && !confirm('Load the saved draft? What is on the page now has not been saved and will be replaced.')) return;
+  fillForm(data);
+  alert('Draft loaded.');
+}
+
+// Draft files. Each says which tool made it, so an invoice is never read into a work order.
+const FILE_FORMAT = 'ethical-docs-draft';
+const FILE_VERSION = 1;
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+function exportDraft() {
+  const data = collectDraft();
+  const file = { format: FILE_FORMAT, version: FILE_VERSION, document: DOC.noun, draft: data };
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }));
+  const number = data[DOC.numberField].replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+  link.download = DOC.noun.replace(' ', '-') + '-' + (number || 'draft') + '.json';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
+// Returns the draft inside a file, or throws an error with a message for the user.
+function readDraftFile(raw) {
+  let file = null;
+  try { file = JSON.parse(raw.replace(/^\uFEFF/, '')); } catch (err) { /* reported below */ }
+  if (!file || file.format !== FILE_FORMAT || !file.draft || typeof file.draft !== 'object' || Array.isArray(file.draft)) {
+    throw new Error('This is not a draft exported from Ethical Docs, or it is damaged.');
+  }
+  if (file.version !== FILE_VERSION) throw new Error('This draft was made by a different version of Ethical Docs. Download the latest version and try again.');
+  if (file.document !== DOC.noun) throw new Error('This draft is for a different document (' + text(file.document) + '). This page only opens ' + DOC.noun + ' drafts.');
+  return file.draft;
+}
+
+function importDraft(e) {
+  const input = e.target;
+  const picked = input.files && input.files[0];
+  if (!picked) return;
+  const refuse = why => alert(why + ' Nothing on this page was changed.');
+  const reader = new FileReader();
+  reader.onerror = () => refuse('The file could not be read.');
+  reader.onload = () => {
+    let data;
+    try {
+      data = readDraftFile(String(reader.result));
+    } catch (err) {
+      refuse(err.message);
+      return;
     }
-
-    function loadDraft() {
-      const data = readDraft();
-      if (data === undefined) return;
-      if (data === null) {
-        alert('No saved draft found.');
-        return;
-      }
-      if (hasUnsavedWork() && !confirm('Load the saved draft? What is on the page now has not been saved and will be replaced.')) return;
-
-      document.getElementById('invoiceNumber').value = data.invoiceNumber || '1';
-      document.getElementById('invoiceDate').value = data.invoiceDate || '';
-      document.getElementById('dueDate').value = data.dueDate || '';
-      document.getElementById('paymentTerms').value = data.paymentTerms || '';
-      document.getElementById('companyName').value = data.companyName || '';
-      document.getElementById('billTo').value = data.billTo || '';
-      document.getElementById('notes').value = data.notes != null ? data.notes : '';
-      document.getElementById('taxRate').value = clampNonNegative(data.taxRate);
-      document.getElementById('discount').value = clampNonNegative(data.discount);
-      document.getElementById('currency').value = currencySymbols[data.currency] ? data.currency : 'USD';
-      document.getElementById('pocName').value = data.pocName || '';
-      document.getElementById('pocTitle').value = data.pocTitle || '';
-      document.getElementById('clientName').value = data.clientName || '';
-      document.getElementById('sigDate').value = data.sigDate || '';
-      if (data.sigFont) document.getElementById('sigFont').value = data.sigFont;
-      if (data.sigSize) document.getElementById('sigSize').value = data.sigSize;
-      updateSignaturePreview();
-      dueDateChosen = document.getElementById('dueDate').value !== expectedDueDate();
-
-      addresses = draftRows(data.addresses, function(a) {
-        return { label: text(a.label), address: text(a.address) };
-      }).slice(0, MAX_ADDRESSES);
-      nextAddressId = addresses.length + 1;
-
-      items = draftRows(data.items, normalizeItem);
-      if (!items.length) items = [normalizeItem({ id: 1 })];
-      nextItemId = items.length + 1;
-
-      if (text(data.logo).indexOf('data:image/') === 0) applyLogoSrc(data.logo);
-      else removeLogo();
-
-      renderAddresses();
-      renderItems();
-      recalculate();
-      updateAddressCount();
-      markClean();
-      alert('Draft loaded.');
-    }
-
-    function resetInvoice() {
-      if (!confirm('Clear the entire invoice and start over?')) return;
-      addresses = [];
-      items = [];
-      nextAddressId = 1;
-      nextItemId = 1;
-      dueDateChosen = false;
-      document.getElementById('invoiceNumber').value = randomInvoiceNumber();
-      resetControl('companyName');
-      resetControl('billTo');
-      resetControl('notes');
-      resetControl('taxRate');
-      resetControl('discount');
-      resetControl('paymentTerms');
-      resetControl('currency');
-      resetControl('sigFont');
-      resetControl('sigSize');
-      const todayDate = new Date();
-      const today = localISODate(todayDate);
-      document.getElementById('invoiceDate').value = today;
-      document.getElementById('dueDate').value = localISODate(addLocalDays(todayDate, 30));
-      resetControl('pocName');
-      resetControl('pocTitle');
-      resetControl('clientName');
-      document.getElementById('sigDate').value = today;
-      updateSignaturePreview();
-      removeLogo();
-      addItem();
-      renderAddresses();
-      recalculate();
-      updateAddressCount();
-      markClean();
-    }
+    if (hasUnsavedWork() && !confirm('Import this draft? What is on the page now has not been saved and will be replaced.')) return;
+    fillForm(data);
+    alert('Draft imported. Use Save Draft to keep it in this browser too.');
+  };
+  if (picked.size > MAX_FILE_BYTES) refuse('The file is too large to be a draft.');
+  else reader.readAsText(picked);
+  input.value = ''; // so the same file can be picked again
+}
   </script>
 </body>
 </html>

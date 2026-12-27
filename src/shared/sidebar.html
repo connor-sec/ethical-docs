@@ -1,0 +1,66 @@
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <button type="button" class="btn btn-primary" onclick="downloadPDF()">↓ Print / Save as PDF</button>
+        <p style="font-size:11px;color:var(--muted);margin:6px 0 0 0;line-height:1.35;text-align:center;">
+          1 page per address only (max 10)
+        </p>
+        <button type="button" class="btn btn-secondary" onclick="saveDraft()">💾 Save Draft</button>
+        <button type="button" class="btn btn-ghost" onclick="loadDraft()">Load Last Draft</button>
+        <div class="file-buttons">
+          <button type="button" class="btn btn-secondary" onclick="exportDraft()">Export Draft</button>
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('draftFile').click()">Import Draft</button>
+        </div>
+        <input type="file" id="draftFile" class="hidden" aria-label="Draft file to import" accept=".json,application/json" onchange="importDraft(event)" />
+
+        <div class="sidebar-divider"></div>
+
+        <div class="settings-group">
+          <label for="engagementRef">Engagement Reference</label>
+          <input type="text" id="engagementRef" autocomplete="off" placeholder="e.g. contract or SOW number" aria-describedby="engagementNote" />
+          <p id="engagementNote" class="field-note">Optional. Ties this document to the authorized job. Saved in drafts and exports, never printed.</p>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="settings-group">
+          <label for="currency">Currency</label>
+          <select id="currency" onchange="DOC.changed()">
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="CAD">CAD (C$)</option>
+            <option value="AUD">AUD (A$)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </div>
+
+        <div class="settings-group">
+          <label>Addresses Used</label>
+          <div id="addressCount" style="font-size:14px;color:var(--muted);">0 / 10</div>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="settings-group">
+          <label for="sigFont">Signature Font</label>
+          <select id="sigFont" onchange="applySignatureStyle()">
+            <option value='"Segoe Script", "Brush Script MT", "Apple Chancery", "Snell Roundhand", cursive'>Segoe Script</option>
+            <option value='"Brush Script MT", "Segoe Script", cursive'>Brush Script</option>
+            <option value='"Lucida Handwriting", "Apple Chancery", cursive'>Lucida Handwriting</option>
+            <option value='"Apple Chancery", "Snell Roundhand", cursive'>Apple Chancery</option>
+            <option value='"Comic Sans MS", cursive'>Comic Sans</option>
+            <option value='cursive'>Generic Cursive</option>
+          </select>
+        </div>
+
+        <div class="settings-group">
+          <label for="sigSize">Signature Size <span id="sigSizeLabel">36px</span></label>
+          <input type="range" id="sigSize" min="22" max="52" value="36" step="1" oninput="applySignatureStyle()" style="width:100%;" />
+        </div>
+
+        <p style="font-size:12px;color:var(--muted);margin-top:16px;line-height:1.4;">
+          {{sidebarNote}}
+        </p>
+      </div>
+    </aside>

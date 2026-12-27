@@ -1,0 +1,271 @@
+/* Comes after each page.css, so these win on phones and on paper. */
+.app-container > * {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .app-header {
+    padding: 10px 14px;
+  }
+  .app-container {
+    padding: 12px;
+    gap: 16px;
+  }
+  .doc-card {
+    padding: 16px;
+  }
+  .doc-header {
+    flex-direction: column;
+    gap: 14px;
+  }
+  .meta-fields,
+  .meta-row input,
+  .meta-row select {
+    min-width: 0;
+  }
+  /* Phones: stack each line item instead of squeezing the columns */
+  .items-table,
+  .items-table tbody {
+    display: block;
+  }
+  .items-table thead {
+    display: none;
+  }
+  .items-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 36px;
+    gap: 8px;
+    align-items: end;
+    padding: 12px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .items-table tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .items-table tbody td:first-child {
+    grid-column: 1 / -1;
+  }
+  .items-table tbody td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: left;
+  }
+  .items-table input,
+  .items-table select {
+    border-color: var(--border);
+    background: white;
+  }
+  .address-item {
+    grid-template-columns: 1fr auto;
+  }
+  .address-item textarea {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .totals-box {
+    width: 100%;
+  }
+  .signature-block {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  /* iPhones zoom the page when a focused field is under 16px */
+  .app-container input,
+  .app-container select,
+  .app-container textarea {
+    font-size: 16px;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+#printContainer {
+  display: none;
+}
+
+@page {
+  margin: 0.5in;
+  size: letter;
+}
+
+@media print {
+  body {
+    background: white !important;
+    margin: 0;
+    padding: 0;
+  }
+  .app-header,
+  .app-container,
+  .sidebar,
+  .no-print {
+    display: none !important;
+  }
+  #printContainer {
+    display: block !important;
+  }
+  .doc-page {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 16px 28px;
+    page-break-after: always;
+    page-break-inside: avoid;
+    break-after: page;
+    break-inside: avoid;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    color: #0f172a;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .doc-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  .print-logo {
+    max-height: 110px;
+    max-width: 240px;
+    margin-bottom: 16px;
+  }
+  .print-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .print-title {
+    font-weight: 800;
+    margin: 0;
+  }
+  .print-meta {
+    text-align: right;
+    font-size: 12.5px;
+  }
+  .print-meta div {
+    margin-bottom: 3px;
+  }
+  .print-meta strong {
+    display: inline-block;
+    color: #64748b;
+    font-weight: 500;
+  }
+  .print-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .print-value {
+    white-space: pre-line;
+    font-size: 13px;
+  }
+  .print-address-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 14px;
+  }
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .print-table thead th {
+    background: #0f172a !important;
+    color: white !important;
+    text-align: left;
+    padding: 8px 10px;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-table thead th:nth-child(2),
+  .print-table thead th:nth-child(3),
+  .print-table thead th:nth-child(4) {
+    text-align: right;
+  }
+  .print-table tbody td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .print-table tbody td:nth-child(2),
+  .print-table tbody td:nth-child(3),
+  .print-table tbody td:nth-child(4) {
+    text-align: right;
+  }
+  .print-sig-section {
+    border-top: 1px solid #e2e8f0;
+  }
+  .print-sig-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 24px;
+    font-size: 13px;
+  }
+  .print-signature-lines {
+    display: grid;
+    grid-template-columns: 1fr 140px;
+    gap: 24px;
+  }
+  .print-sig-line {
+    border-bottom: 1px solid #334155;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 2px;
+    font-size: 14px;
+  }
+  .print-sig-line::after {
+    content: attr(data-label);
+    position: absolute;
+    bottom: -16px;
+    left: 0;
+    font-size: 10px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .print-sig-name {
+    font-family: "Segoe Script", "Brush Script MT", "Apple Chancery", "Snell Roundhand", cursive;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1;
+  }
+  /* Keep one line and the signature from being cut across two sheets */
+  .print-table tbody tr,
+  .print-sig-section {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .print-table tbody td:first-child,
+  .print-value {
+    overflow-wrap: anywhere;
+  }
+  .print-table .print-qty,
+  .print-table .print-rate,
+  .print-table .print-amount {
+    white-space: nowrap;
+  }
+  .print-cert {
+    font-size: 11.5px;
+    color: #475569;
+    font-style: italic;
+    line-height: 1.5;
+    max-width: 480px;
+  }
+}

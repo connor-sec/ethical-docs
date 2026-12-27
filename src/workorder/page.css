@@ -1,0 +1,298 @@
+/* What only the work order has, or shows differently. */
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --success: #16a34a;
+  --warn: #d97706;
+}
+
+.logo-icon {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+}
+
+.logo-section {
+  margin-bottom: 20px;
+}
+
+.doc-header {
+  margin-bottom: 24px;
+}
+
+.doc-title {
+  font-size: 1.85rem;
+}
+
+.meta-fields {
+  min-width: 220px;
+}
+
+.meta-row label {
+  width: 100px;
+}
+
+.meta-row input {
+  font-family: inherit;
+}
+
+.meta-row select {
+  flex: 1;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 14px;
+  background: transparent;
+  font-family: inherit;
+}
+
+.meta-row select:hover,
+.meta-row select:focus {
+  border-color: var(--border);
+  background: white;
+  outline: none;
+}
+
+.section-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+label.section-label {
+  display: block;
+}
+
+.field-input {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 14px;
+  background: transparent;
+  font-family: inherit;
+}
+
+.field-input:hover,
+.field-input:focus {
+  border-color: var(--border);
+  background: white;
+  outline: none;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 600px) {
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.parties,
+.addresses-section {
+  margin-bottom: 24px;
+}
+
+.remove-btn {
+  background: transparent;
+  border: none;
+  color: var(--danger);
+  cursor: pointer;
+  font-size: 18px;
+  padding: 4px 8px;
+  line-height: 1;
+}
+
+.remove-btn:hover {
+  background: #fef2f2;
+  border-radius: 4px;
+}
+
+.items-section {
+  margin-bottom: 20px;
+}
+
+.items-table thead th:nth-child(2) {
+  width: 90px;
+}
+
+.items-table thead th:nth-child(3),
+.items-table thead th:nth-child(4) {
+  width: 120px;
+}
+
+.items-table thead th:nth-child(5) {
+  width: 125px;
+  text-align: center;
+}
+
+.items-table select {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 14px;
+  background: transparent;
+  font-family: inherit;
+}
+
+.items-table select:hover,
+.items-table select:focus {
+  border-color: var(--border);
+  background: white;
+  outline: none;
+}
+
+.add-row-btn:hover {
+  background: #eff6ff;
+}
+
+.checklist-section {
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.checklist-header {
+  background: #f1f5f9;
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.checklist-header h3 {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.checklist-list {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+.check-item:hover {
+  background: #f8fafc;
+}
+
+.check-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--primary);
+}
+
+.check-item input[type="text"] {
+  flex: 1;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 14px;
+  background: transparent;
+  font-family: inherit;
+}
+
+.check-item input[type="text"]:hover,
+.check-item input[type="text"]:focus {
+  border-color: var(--border);
+  background: white;
+  outline: none;
+}
+
+.check-item.done input[type="text"] {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.notes-section {
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+.signature-section {
+  margin-top: 28px;
+}
+
+@media (max-width: 600px) {
+  .items-table tbody td[data-label="Type"] {
+    grid-column: 1 / 3;
+    grid-row: 3;
+  }
+  .items-table tbody td:last-child {
+    grid-column: 4;
+    grid-row: 3;
+  }
+}
+
+@media print {
+  .print-header {
+    margin-bottom: 20px;
+  }
+  .print-title {
+    font-size: 24px;
+  }
+  .print-meta strong {
+    min-width: 100px;
+  }
+  .print-address-box,
+  .print-table {
+    margin-bottom: 16px;
+  }
+  .print-check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 12.5px;
+  }
+  .print-check-box {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid #334155;
+    display: inline-block;
+    text-align: center;
+    line-height: 12px;
+    font-size: 11px;
+  }
+  .print-sig-section {
+    padding-top: 16px;
+    margin-top: 12px;
+  }
+  .print-sig-fields,
+  .print-signature-lines {
+    margin-bottom: 16px;
+  }
+  .print-sig-line {
+    height: 48px;
+  }
+  .print-sig-name {
+    font-size: 32px;
+  }
+  .print-check-item {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .print-check-item {
+    overflow-wrap: anywhere;
+  }
+}

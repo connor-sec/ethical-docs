@@ -14,6 +14,15 @@ Maintained by [@connor-sec](https://github.com/connor-sec).
     <img src="assets/Ethical_WorkOrder_logo.png" alt="Ethical Work Order" width="380">
 </p>
 
+## Examples
+
+Printed pages, filled in with made-up companies and people:
+
+<p align="center">
+    <img src="assets/invoice-example.png" alt="A finished invoice with a logo, service address, three line items, tax, discount, total and signature" width="380">
+    <img src="assets/work-order-example.png" alt="A finished work order with job details, line items, a completed checklist, notes and signature" width="380">
+</p>
+
 ## Usage
 
 Download either `.html` file and open it in any modern browser (Chrome, Firefox, Edge, Safari). That's it — no install, no server, no internet required. Keep them on a laptop or USB drive and use them anywhere.
@@ -24,7 +33,7 @@ Download either `.html` file and open it in any modern browser (Chrome, Firefox,
 
 **Illegal use is prohibited.** Creating or distributing invoices or work orders for fraud, unauthorized access, phishing or pretexting without consent, or any other illegal activity is strictly forbidden and may violate applicable laws. Authorization must come from the target organization (or from ownership / explicit permission to test).
 
-**No data collection.** The tools run entirely in your browser. They do not transmit, store, or process any document data outside of your local machine (optional `localStorage` drafts stay on your device only).
+**No data collection.** The tools run entirely in your browser. They do not transmit, store, or process any document data outside of your local machine (optional `localStorage` drafts and exported draft files stay on your device unless you move them).
 
 **Warranty.** Provided "as is", without warranty of any kind. This is not legal advice. The authors accept no liability for misuse.
 
@@ -47,6 +56,8 @@ Shared by both tools:
 - **Signature block** — Point-of-contact name, title, authorizing party, date, and a customizable cursive-style signature (font + size).
 - **Notes** — Free-text area for terms, access codes, parking instructions, safety notes, or other context.
 - **Local drafts** — Save and reload a draft using browser `localStorage`. Each tool keeps one draft, and asks before replacing a different one or loading over unsaved work.
+- **Export and import** — Save a draft as a JSON file and open it on another machine. A file from the other tool, or a damaged one, is refused and changes nothing.
+- **Engagement reference** — Optional field for a contract or statement-of-work number, so a document can be traced to the authorized job. It is saved in drafts and exports and is never printed.
 - **Works on phones** — Line items stack on narrow screens.
 - **Print to PDF** — Native browser print dialog produces a multi-page PDF.
 
@@ -93,21 +104,32 @@ This is especially useful for multi-site or multi-campus engagements.
 | Stack                   | Single HTML file each (HTML + CSS + Vanilla JS) |
 | Network                 | None — works fully offline, and a content security policy in each page blocks outside connections |
 | Dependencies            | Zero                                        |
-| Storage                 | Optional browser `localStorage` only        |
+| Storage                 | Optional: browser `localStorage`, and draft files you export |
 | Max service addresses   | 10                                          |
 | Browser support         | Modern evergreen browsers                   |
 
 - No analytics
 - No external fonts or scripts (except system fonts)
 - Logo images and all document data remain in memory / localStorage on your machine
+- Exported draft files are plain, unencrypted text with everything in the document, including the logo and engagement reference. Store and send them as you would any engagement record
 
 ## History
 
 This repo merges two previously separate projects, `ethical-invoice` and `Ethical-WorkOrder`, which shared almost all of their code and documentation.
 
+## Building
+
+You only need this to change the tools. The two HTML files are built from `src/`: `src/shared/` holds what both use, `src/invoice/` and `src/workorder/` hold what differs. Edit those, not the HTML files, then run this with Node.js (no packages needed):
+
+```bash
+npm run build
+```
+
+Commit the rebuilt HTML files together with your change. `npm run check` fails if they do not match `src/`.
+
 ## Tests
 
-The HTML files stay self-contained and have no build step. Browser tests (dev-only) live in `tests/` and run with Playwright:
+Browser tests (dev-only) live in `tests/` and run with Playwright:
 
 ```bash
 npm install
@@ -115,7 +137,7 @@ npx playwright install chromium
 npm test
 ```
 
-GitHub Actions runs the same suite on every push and pull request.
+GitHub Actions checks that the HTML files match `src/` and runs the same suite on every push and pull request.
 
 ## License
 
