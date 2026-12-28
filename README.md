@@ -25,7 +25,7 @@ Printed pages, filled in with made-up companies and people:
 
 ## Usage
 
-Download either `.html` file and open it in any modern browser (Chrome, Firefox, Edge, Safari). That's it — no install, no server, no internet required. Keep them on a laptop or USB drive and use them anywhere.
+Download either `.html` file from the [latest release](https://github.com/connor-sec/ethical-docs/releases/latest) and open it in any modern browser (Chrome, Firefox, Edge, Safari). That's it — no install, no server, no internet required. Keep them on a laptop or USB drive and use them anywhere.
 
 ## ⚠️ Authorized use only — for security research and authorized testing
 
